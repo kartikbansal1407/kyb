@@ -1,0 +1,6 @@
+ARG NODE_IMAGE=node:26.15.0-trixie-slim
+ARG POSTGRES_IMAGE=postgres:19.0-trixie
+FROM ${NODE_IMAGE} AS node-runtime
+FROM ${POSTGRES_IMAGE}
+COPY --from=node-runtime /usr/local/bin/node /usr/local/bin/node
+ENV TZ=Asia/Kolkata

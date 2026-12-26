@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+.kyb-backup-copy-path
+.kyb-export-month
+node_modules/
+.next/
+coverage/
+playwright-report/
+test-results/
+backups/
+exports/
+*.log

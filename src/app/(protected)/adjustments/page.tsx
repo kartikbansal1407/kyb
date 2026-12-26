@@ -1,0 +1,108 @@
+import { prisma } from "@/lib/db";
+import { requireSession } from "@/lib/session";
+import { formatDateOnly, todayDateOnly } from "@/lib/dates";
+import { AdjustmentForm } from "./adjustment-form";
+import { AdjustmentRowAction } from "./row-action";
+import { Card, CardHead } from "@/components/ui/card";
+import { Select } from "@/components/ui/input";
+
+export const dynamic = "force-dynamic";
+
+export default async function AdjustmentsPage({
+  searchParams
+}: {
+  searchParams: Promise<{ status?: string }>;
+}) {
+  await requireSession();
+  const params = await searchParams;
+  const showDeleted = params.status === "deleted";
+
+  const [materials, products, adjustments] = await Promise.all([
+    prisma.rawMaterial.findMany({
+      where: { isActive: true },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true, unit: true }
+    }),
+    prisma.product.findMany({
+      where: { isActive: true },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true }
+    }),
+    prisma.stockAdjustment.findMany({
+      where: showDeleted ? { deletedAt: { not: null } } : { deletedAt: null },
+      include: { material: true, product: true },
+      orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+      take: 100
+    })
+  ]);
+
+  return (
+    <main className="page">
+      <div className="section-head">
+        <div>
+          <p className="small">STOCK</p>
+          <h1>Stock adjustment</h1>
+        </div>
+      </div>
+
+      <section className="section">
+        <CardHead title="New adjustment" desc="Add or remove stock for a material or product with a reason and note." />
+        <div className="mt-3">
+          <AdjustmentForm
+            materials={materials}
+            products={products}
+            today={formatDateOnly(todayDateOnly())}
+          />
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="flex items-center justify-between">
+          <CardHead title={showDeleted ? "Deleted adjustments" : "Adjustments"} />
+          <form method="get" action="/adjustments" className="flex items-end gap-2">
+            <Select label="" name="status" defaultValue={showDeleted ? "deleted" : "active"}>
+              <option value="active">Active</option>
+              <option value="deleted">Deleted</option>
+            </Select>
+            <button type="submit" className="rounded border border-slate-300 px-3 py-1 text-sm">Show</button>
+          </form>
+        </div>
+        <div className="mt-3 table-wrap">
+          <table className="data">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Item</th>
+                <th className="right">Change</th>
+                <th>Reason</th>
+                <th>Note</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {adjustments.length === 0 ? (
+                <tr><td colSpan={6} className="text-slate-600">No adjustments found.</td></tr>
+              ) : adjustments.map((adjustment) => {
+                const item = adjustment.material
+                  ? `${adjustment.material.name} (${adjustment.material.unit})`
+                  : adjustment.product?.name ?? "Unknown";
+                return (
+                  <tr key={adjustment.id} className="border-b border-slate-100">
+                    <td>{formatDateOnly(adjustment.date)}</td>
+                    <td>{item}</td>
+                    <td className="right font-mono">{adjustment.change.toString()}</td>
+                    <td>{adjustment.reason}</td>
+                    <td>{adjustment.note ?? ""}</td>
+                    <td>
+                      <AdjustmentRowAction id={adjustment.id} deleted={Boolean(adjustment.deletedAt)} />
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  );
+}

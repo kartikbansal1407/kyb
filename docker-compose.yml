@@ -1,0 +1,150 @@
+# Proposal only: referenced Dockerfiles and entrypoint scripts are not part of
+# this review draft. Create the host directories during kyb setup.
+services:
+  db:
+    image: postgres:19.0-trixie
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kyb
+      POSTGRES_USER: kyb_owner
+      POSTGRES_PASSWORD: ${KYB_OWNER_PASSWORD:?run kyb init-env first}
+      POSTGRES_INITDB_ARGS: --data-checksums
+      TZ: Asia/Kolkata
+      PGTZ: Asia/Kolkata
+      PGDATA: /var/lib/postgresql/19/docker
+    command:
+      - postgres
+      - -c
+      - fsync=on
+      - -c
+      - synchronous_commit=on
+      - -c
+      - full_page_writes=on
+      - -c
+      - timezone=Asia/Kolkata
+      - -c
+      - log_timezone=Asia/Kolkata
+    volumes:
+      - kyb_pgdata:/var/lib/postgresql
+      - ./scripts/postgres-entrypoint.sh:/usr/local/bin/kyb-postgres-entrypoint.sh:ro
+    entrypoint: ["/usr/local/bin/kyb-postgres-entrypoint.sh"]
+    networks:
+      - kyb_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kyb_owner -d kyb"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    stop_grace_period: 60s
+
+  app:
+    image: kyb-app:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NODE_IMAGE: node:26.15.0-trixie-slim
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      TZ: Asia/Kolkata
+      KYB_PORT: ${KYB_PORT:-8080}
+      DATABASE_URL: postgresql://kyb_app:${KYB_APP_PASSWORD:?run kyb init-env first}@db:5432/kyb?schema=public
+      SESSION_SECRET: ${SESSION_SECRET:?run kyb init-env first}
+      KYB_BACKUPS_DIR: /kyb/backups
+      KYB_BACKUP_COPY_DIR: ${KYB_BACKUP_COPY_DIR:-}
+    ports:
+      - "127.0.0.1:${KYB_PORT:-8080}:3000"
+    volumes:
+      - ./backups:/kyb/backups
+    networks:
+      - kyb_internal
+      - kyb_edge
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "const http=require('node:http');const req=http.get({host:'127.0.0.1',port:3000,path:'/api/health',headers:{host:'localhost:'+(process.env.KYB_PORT??'8080')}},r=>{r.resume();process.exit(r.statusCode===200?0:1)});req.on('error',()=>process.exit(1));"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  backup:
+    image: kyb-backup:local
+    build:
+      context: .
+      dockerfile: Dockerfile.backup
+      args:
+        NODE_IMAGE: node:26.15.0-trixie-slim
+        POSTGRES_IMAGE: postgres:19.0-trixie
+    restart: unless-stopped
+    # The scheduler restores test dumps into a local, isolated PostgreSQL
+    # process in this container; it does not create databases on the live db.
+    environment:
+      TZ: Asia/Kolkata
+      PGTZ: Asia/Kolkata
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: kyb
+      PGUSER: kyb_backup
+      PGPASSWORD: ${KYB_BACKUP_PASSWORD:?run kyb init-env first}
+      KYB_BACKUPS_DIR: /kyb/backups
+      KYB_EXPORTS_DIR: /kyb/exports
+    entrypoint: ["/usr/local/bin/kyb-backup-scheduler"]
+    volumes:
+      - ./backups:/kyb/backups
+      - ./exports:/kyb/exports
+      - ./scripts/backup-scheduler.sh:/usr/local/bin/kyb-backup-scheduler:ro
+      - ./scripts/backup-totals.sql:/usr/local/bin/kyb-backup-totals.sql:ro
+      - ./scripts/compare-json.mjs:/usr/local/bin/kyb-compare-json.mjs:ro
+    networks:
+      - kyb_internal
+    depends_on:
+      db:
+        condition: service_healthy
+
+  tools:
+    image: kyb-tools:local
+    build:
+      context: .
+      dockerfile: Dockerfile.tools
+      args:
+        NODE_IMAGE: node:26.15.0-trixie-slim
+        POSTGRES_IMAGE: postgres:19.0-trixie
+    profiles: ["tools"]
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      TZ: Asia/Kolkata
+      DATABASE_URL: postgresql://kyb_owner:${KYB_OWNER_PASSWORD:?run kyb init-env first}@db:5432/kyb?schema=public
+      KYB_APP_PASSWORD: ${KYB_APP_PASSWORD:?run kyb init-env first}
+      KYB_BACKUP_PASSWORD: ${KYB_BACKUP_PASSWORD:?run kyb init-env first}
+      KYB_BACKUP_DATABASE_URL: postgresql://kyb_backup:${KYB_BACKUP_PASSWORD:?run kyb init-env first}@db:5432/kyb
+      KYB_BACKUP_COPY_DIR: ${KYB_BACKUP_COPY_DIR:-}
+      KYB_BACKUPS_DIR: /kyb/backups
+      KYB_EXPORTS_DIR: /kyb/exports
+    command: ["kyb"]
+    volumes:
+      - ./backups:/kyb/backups
+      - ./exports:/kyb/exports
+    networks:
+      - kyb_internal
+    depends_on:
+      db:
+        condition: service_healthy
+
+networks:
+  kyb_internal:
+    internal: true
+  kyb_edge:
+
+volumes:
+  kyb_pgdata:
+    name: kyb_pgdata
+    external: true

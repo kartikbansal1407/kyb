@@ -1,0 +1,161 @@
+import { access, readdir, stat } from "node:fs/promises";
+import { join } from "node:path";
+import { prisma } from "@/lib/db";
+import { requireSession } from "@/lib/session";
+import { getDataSafetyStatus } from "@/lib/backup-status";
+import { formatGigabytes } from "@/lib/disk";
+import { BusinessForm } from "./business-form";
+import { PasswordForm } from "./password-form";
+import { logoutAllAction, requestBackupAction, requestExportAction, deleteAllDataAction } from "./actions";
+import { Card, CardHead } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { DeleteDataForm } from "./delete-data-form";
+
+export const dynamic = "force-dynamic";
+
+interface BackupRow {
+  name: string;
+  size: number;
+  modifiedAt: string;
+  checkPassed: boolean;
+}
+
+async function listBackups(): Promise<BackupRow[]> {
+  const dir = process.env.KYB_BACKUPS_DIR ?? "/kyb/backups";
+  let entries: string[];
+  try {
+    entries = (await readdir(dir)).filter((name) => /^kyb-.*\.dump$/.test(name)).sort().reverse();
+  } catch {
+    return [];
+  }
+  const rows: BackupRow[] = [];
+  for (const name of entries.slice(0, 20)) {
+    const file = join(dir, name);
+    try {
+      const info = await stat(file);
+      const [hasSha, hasManifest] = await Promise.all([
+        access(`${file}.sha256`).then(() => true, () => false),
+        access(`${file}.manifest.json`).then(() => true, () => false)
+      ]);
+      rows.push({
+        name,
+        size: info.size,
+        modifiedAt: new Date(info.mtimeMs).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }),
+        checkPassed: hasSha && hasManifest
+      });
+    } catch {
+      // skip unreadable files
+    }
+  }
+  return rows;
+}
+
+function formatSize(bytes: number): string {
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return `${(bytes / 1024).toFixed(1)} KB`;
+}
+
+export default async function SettingsPage() {
+  await requireSession();
+  const [settings, safety, backups] = await Promise.all([
+    prisma.settings.findUnique({ where: { id: 1 } }),
+    getDataSafetyStatus(),
+    listBackups()
+  ]);
+
+  const initial = {
+    businessName: settings?.businessName ?? "",
+    address: settings?.address ?? "",
+    gstin: settings?.gstin ?? "",
+    state: settings?.state ?? "",
+    invoicePrefix: settings?.invoicePrefix ?? "KYB"
+  };
+  const copyFolder = process.env.KYB_BACKUP_COPY_DIR?.trim() || "Not configured";
+
+  return (
+    <main className="page">
+      <div className="section-head">
+        <div>
+          <p className="small">SETTINGS</p>
+          <h1>Settings</h1>
+        </div>
+      </div>
+
+      <section className="section">
+        <CardHead title="Business details" desc="Shown on printed GST invoices and bills." />
+        <div className="mt-3">
+          <BusinessForm initial={initial} />
+        </div>
+      </section>
+
+      <section className="section">
+        <CardHead title="Security" desc="Changing the password signs out every other browser session." />
+        <div className="mt-3">
+          <PasswordForm />
+        </div>
+        <div className="mt-4 border-t border-slate-200 pt-3">
+          <form action={logoutAllAction}>
+            <Button variant="danger" type="submit">
+              Log out all devices
+            </Button>
+          </form>
+        </div>
+      </section>
+
+      <section className="section">
+        <CardHead title="Backups" />
+        <dl className="mt-3 grid gap-1 text-sm">
+          <div className="flex justify-between"><dt className="small">Backup copy folder in use</dt><dd className="font-medium break-all">{copyFolder}</dd></div>
+          <div className="flex justify-between"><dt className="small">Last verified backup</dt><dd className="font-medium">{safety.lastBackupAt ? new Date(safety.lastBackupAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) : "None yet"}</dd></div>
+          <div className="flex justify-between"><dt className="small">Second copy</dt><dd className={`font-medium ${safety.secondCopySucceeded && !safety.secondCopyMissing ? "text-green-700" : "text-red-700"}`}>{safety.secondCopySucceeded && !safety.secondCopyMissing ? "Succeeded" : "Failed or not set up"}</dd></div>
+          <div className="flex justify-between"><dt className="small">Nightly restore check</dt><dd className={`font-medium ${safety.restoreCheckFailed ? "text-red-700" : "text-slate-800"}`}>{safety.lastRestoreCheckAt ? `${safety.restoreCheckFailed ? "Failed" : "Passed"} (${new Date(safety.lastRestoreCheckAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })})` : "Not run yet"}</dd></div>
+          <div className="flex justify-between"><dt className="small">Free space (database / backups)</dt><dd className={`font-medium ${safety.diskLow ? "text-red-700" : "text-slate-800"}`}>{formatGigabytes(safety.disk.databaseFreeBytes)} / {formatGigabytes(safety.disk.backupsFreeBytes)}</dd></div>
+        </dl>
+
+        <div className="mt-4 flex flex-wrap gap-3">
+          <form action={requestBackupAction}>
+            <Button variant="primary" type="submit">Back up now</Button>
+          </form>
+          <form action={requestExportAction}>
+            <Button variant="secondary" type="submit">Export all data now</Button>
+          </form>
+        </div>
+
+        <h3 className="mt-6 text-sm font-semibold">Recent backups</h3>
+        {backups.length === 0 ? (
+          <p className="mt-2 text-sm text-slate-600">No backups found yet.</p>
+        ) : (
+          <div className="mt-2 table-wrap">
+            <table className="data">
+              <thead>
+                <tr>
+                  <th>File</th>
+                  <th className="right">Size</th>
+                  <th>Time</th>
+                  <th>Check</th>
+                </tr>
+              </thead>
+              <tbody>
+                {backups.map((backup) => (
+                  <tr key={backup.name} className="border-b border-slate-100">
+                    <td className="font-mono text-xs">{backup.name}</td>
+                    <td className="right">{formatSize(backup.size)}</td>
+                    <td>{backup.modifiedAt}</td>
+                    <td className={`font-medium ${backup.checkPassed ? "text-green-700" : "text-red-700"}`}>{backup.checkPassed ? "Passed" : "Failed"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section className="section">
+        <CardHead title="Danger zone" desc="Permanently deletes all business data and backups." />
+        <div className="mt-3">
+          <DeleteDataForm />
+        </div>
+      </section>
+    </main>
+  );
+}

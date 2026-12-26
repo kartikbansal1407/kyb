@@ -1,0 +1,23 @@
+ARG NODE_IMAGE=node:26.15.0-trixie-slim
+ARG POSTGRES_IMAGE=postgres:19.0-trixie
+FROM ${POSTGRES_IMAGE} AS postgres-client
+FROM ${NODE_IMAGE}
+WORKDIR /app
+ENV NODE_ENV=production
+ENV TZ=Asia/Kolkata
+COPY --from=postgres-client /usr/lib/postgresql/19/bin/pg_dump /usr/local/bin/pg_dump
+COPY --from=postgres-client /usr/lib/postgresql/19/bin/pg_restore /usr/local/bin/pg_restore
+COPY --from=postgres-client /usr/lib/postgresql/19/bin/psql /usr/local/bin/psql
+RUN apt-get update && apt-get install -y --no-install-recommends libpq5 \
+  && rm -rf /var/lib/apt/lists/*
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY prisma ./prisma
+COPY prisma.config.ts ./
+RUN DATABASE_URL=postgresql://build:build@127.0.0.1:5432/kyb npx prisma generate
+COPY scripts/kyb.mjs ./scripts/kyb.mjs
+COPY scripts/csv.mjs ./scripts/csv.mjs
+COPY scripts/kyb /usr/local/bin/kyb
+RUN chmod 755 /usr/local/bin/kyb
+ENTRYPOINT []
+CMD ["kyb"]

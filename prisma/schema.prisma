@@ -1,0 +1,405 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum MaterialUnit {
+  KG
+  METRE
+  PIECE
+}
+
+enum GstRate {
+  ZERO
+  FIVE
+  TWELVE
+  EIGHTEEN
+  TWENTY_EIGHT
+}
+
+enum PartyType {
+  SUPPLIER
+  CUSTOMER
+}
+
+enum OpeningBalanceSide {
+  THEY_OWE_ME
+  I_OWE_THEM
+}
+
+enum PaymentDirection {
+  IN
+  OUT
+}
+
+enum PaymentBucket {
+  GST
+  NON_GST
+}
+
+enum StockAdjustmentReason {
+  OPENING
+  PHYSICAL_COUNT
+  DAMAGE
+  OTHER
+}
+
+enum StockMovementReason {
+  PURCHASE
+  SALE
+  PRODUCTION_USE
+  PRODUCTION_OUTPUT
+  ADJUSTMENT
+  REVERSAL
+}
+
+enum StockMovementRefType {
+  PURCHASE
+  SALE
+  BATCH
+  ADJUSTMENT
+}
+
+enum AuditAction {
+  LOGIN_SUCCESS
+  LOGIN_FAILURE
+  CREATE
+  UPDATE
+  DELETE
+  RESTORE
+  ARCHIVE
+  LOGOUT_ALL
+  RECOVERY_CLI
+}
+
+model Settings {
+  id            Int      @id @default(1)
+  businessName  String
+  address       String
+  gstin         String
+  state         String
+  invoicePrefix String   @default("KYB")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model RawMaterial {
+  id             String            @id @default(uuid()) @db.Uuid
+  name           String
+  unit           MaterialUnit
+  price          Decimal?        @db.Decimal(12, 2)
+  isActive       Boolean           @default(true)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  purchaseItems  PurchaseItem[]
+  batchMaterials BatchMaterial[]
+  adjustments    StockAdjustment[]
+  movements      StockMovement[]
+  productRecipes ProductMaterial[]
+}
+
+model Product {
+  id           String            @id @default(uuid()) @db.Uuid
+  name         String
+  color        String
+  sellingPrice Decimal           @db.Decimal(12, 2)
+  pieceRate    Decimal           @db.Decimal(12, 2)
+  hsnCode      String
+  gstRate      GstRate
+  isActive     Boolean           @default(true)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  saleItems    SaleItem[]
+  batches      ProductionBatch[]
+  adjustments  StockAdjustment[]
+  movements    StockMovement[]
+  recipe       ProductMaterial[]
+  miscCosts    ProductMiscCost[]
+}
+
+model Party {
+  id                   String             @id @default(uuid()) @db.Uuid
+  type                 PartyType
+  name                 String
+  nameNormalized       String
+  phone                String
+  gstin                String?
+  address              String
+  state                String
+  openingBalanceGst    Decimal            @default(0) @db.Decimal(12, 2)
+  openingBalanceNonGst Decimal            @default(0) @db.Decimal(12, 2)
+  openingBalanceSide   OpeningBalanceSide
+  openingBalanceDate   DateTime           @db.Date
+  isActive             Boolean            @default(true)
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+  purchases            Purchase[]
+  sales                Sale[]
+  payments             Payment[]
+
+  @@unique([type, nameNormalized])
+}
+
+model Worker {
+  id        String            @id @default(uuid()) @db.Uuid
+  name      String
+  isActive  Boolean           @default(true)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  batches   ProductionBatch[]
+  payments  LabourPayment[]
+}
+
+model Purchase {
+  id               String         @id @default(uuid()) @db.Uuid
+  partyId          String         @db.Uuid
+  date             DateTime       @db.Date
+  supplierBillNo   String?
+  isGst            Boolean
+  pricesIncludeGst Boolean
+  roundOff         Decimal        @default(0) @db.Decimal(6, 2)
+  grandTotal       Decimal        @db.Decimal(16, 2)
+  deletedAt        DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  party            Party          @relation(fields: [partyId], references: [id], onDelete: Restrict)
+  items            PurchaseItem[]
+}
+
+model PurchaseItem {
+  id           String      @id @default(uuid()) @db.Uuid
+  purchaseId   String      @db.Uuid
+  materialId   String      @db.Uuid
+  quantity     Decimal     @db.Decimal(12, 3)
+  rate         Decimal     @db.Decimal(12, 2)
+  gstRate      GstRate
+  taxableValue Decimal     @db.Decimal(16, 2)
+  cgst         Decimal     @db.Decimal(16, 2)
+  sgst         Decimal     @db.Decimal(16, 2)
+  igst         Decimal     @db.Decimal(16, 2)
+  lineTotal    Decimal     @db.Decimal(16, 2)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  purchase     Purchase    @relation(fields: [purchaseId], references: [id], onDelete: Restrict)
+  material     RawMaterial @relation(fields: [materialId], references: [id], onDelete: Restrict)
+}
+
+model Sale {
+  id                 String     @id @default(uuid()) @db.Uuid
+  partyId            String     @db.Uuid
+  date               DateTime   @db.Date
+  invoiceNo          String     @unique
+  financialYear      String
+  isGst              Boolean
+  pricesIncludeGst   Boolean
+  placeOfSupplyState String
+  roundOff           Decimal    @default(0) @db.Decimal(6, 2)
+  grandTotal         Decimal    @db.Decimal(16, 2)
+  deletedAt          DateTime?
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+  party              Party      @relation(fields: [partyId], references: [id], onDelete: Restrict)
+  items              SaleItem[]
+}
+
+model SaleItem {
+  id           String   @id @default(uuid()) @db.Uuid
+  saleId       String   @db.Uuid
+  productId    String   @db.Uuid
+  qty          Decimal  @db.Decimal(12, 3)
+  weight       Decimal? @db.Decimal(12, 3)
+  price        Decimal  @db.Decimal(12, 2)
+  gstRate      GstRate
+  taxableValue Decimal  @db.Decimal(16, 2)
+  cgst         Decimal  @db.Decimal(16, 2)
+  sgst         Decimal  @db.Decimal(16, 2)
+  igst         Decimal  @db.Decimal(16, 2)
+  lineTotal    Decimal  @db.Decimal(16, 2)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  sale         Sale     @relation(fields: [saleId], references: [id], onDelete: Restrict)
+  product      Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+}
+
+model InvoiceCounter {
+  id            String   @id @default(uuid()) @db.Uuid
+  financialYear String   @unique
+  lastNumber    Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Payment {
+  id        String           @id @default(uuid()) @db.Uuid
+  partyId   String           @db.Uuid
+  date      DateTime         @db.Date
+  amount    Decimal          @db.Decimal(12, 2)
+  direction PaymentDirection
+  bucket    PaymentBucket
+  isRefund  Boolean          @default(false)
+  note      String?
+  deletedAt DateTime?
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  party     Party            @relation(fields: [partyId], references: [id], onDelete: Restrict)
+}
+
+model ProductionBatch {
+  id             String          @id @default(uuid()) @db.Uuid
+  productId      String          @db.Uuid
+  workerId       String          @db.Uuid
+  date           DateTime        @db.Date
+  qtyMade        Decimal         @db.Decimal(12, 3)
+  materialCost   Decimal         @db.Decimal(16, 2)
+  labourCost     Decimal         @db.Decimal(16, 2)
+  miscCost       Decimal         @db.Decimal(16, 2)
+  totalCost      Decimal         @db.Decimal(16, 2)
+  costPerPiece   Decimal         @db.Decimal(16, 2)
+  hasMissingRate Boolean
+  deletedAt      DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  product        Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  worker         Worker          @relation(fields: [workerId], references: [id], onDelete: Restrict)
+  materials      BatchMaterial[]
+  miscCosts      BatchMiscCost[]
+}
+
+model BatchMaterial {
+  id             String          @id @default(uuid()) @db.Uuid
+  batchId        String          @db.Uuid
+  materialId     String          @db.Uuid
+  quantityUsed   Decimal         @db.Decimal(12, 3)
+  wastage        Decimal         @default(0) @db.Decimal(12, 3)
+  qtyPerPiece    Decimal         @db.Decimal(12, 4)
+  wastagePercent Decimal         @default(0) @db.Decimal(5, 2)
+  unitRate       Decimal?        @db.Decimal(12, 2)
+  cost           Decimal         @db.Decimal(16, 2)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  batch          ProductionBatch @relation(fields: [batchId], references: [id], onDelete: Restrict)
+  material       RawMaterial     @relation(fields: [materialId], references: [id], onDelete: Restrict)
+}
+
+model LabourPayment {
+  id          String    @id @default(uuid()) @db.Uuid
+  workerId    String    @db.Uuid
+  periodStart DateTime  @db.Date
+  periodEnd   DateTime  @db.Date
+  amount      Decimal   @db.Decimal(12, 2)
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  worker      Worker    @relation(fields: [workerId], references: [id], onDelete: Restrict)
+}
+
+model StockAdjustment {
+  id         String                @id @default(uuid()) @db.Uuid
+  date       DateTime              @db.Date
+  materialId String?               @db.Uuid
+  productId  String?               @db.Uuid
+  change     Decimal               @db.Decimal(12, 3)
+  unitRate   Decimal?              @db.Decimal(12, 2)
+  reason     StockAdjustmentReason
+  note       String?
+  deletedAt  DateTime?
+  createdAt  DateTime              @default(now())
+  updatedAt  DateTime              @updatedAt
+  material   RawMaterial?          @relation(fields: [materialId], references: [id], onDelete: Restrict)
+  product    Product?              @relation(fields: [productId], references: [id], onDelete: Restrict)
+}
+
+model StockMovement {
+  id         String               @id @default(uuid()) @db.Uuid
+  date       DateTime             @db.Date
+  materialId String?              @db.Uuid
+  productId  String?              @db.Uuid
+  change     Decimal              @db.Decimal(12, 3)
+  reason     StockMovementReason
+  refType    StockMovementRefType
+  refId      String               @db.Uuid
+  createdAt  DateTime             @default(now())
+  updatedAt  DateTime             @updatedAt
+  material   RawMaterial?         @relation(fields: [materialId], references: [id], onDelete: Restrict)
+  product    Product?             @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([materialId, date])
+  @@index([productId, date])
+  @@index([refType, refId])
+}
+
+model ProductMaterial {
+  id             String      @id @default(uuid()) @db.Uuid
+  productId      String      @db.Uuid
+  materialId     String      @db.Uuid
+  qtyPerPiece    Decimal     @db.Decimal(12, 4)
+  wastagePercent Decimal     @default(0) @db.Decimal(5, 2)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  product        Product     @relation(fields: [productId], references: [id], onDelete: Restrict)
+  material       RawMaterial @relation(fields: [materialId], references: [id], onDelete: Restrict)
+
+  @@unique([productId, materialId])
+  @@index([materialId])
+}
+
+model ProductMiscCost {
+  id             String   @id @default(uuid()) @db.Uuid
+  productId      String   @db.Uuid
+  name           String
+  amountPerPiece Decimal  @db.Decimal(12, 2)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  product        Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([productId])
+}
+
+model BatchMiscCost {
+  id             String          @id @default(uuid()) @db.Uuid
+  batchId        String          @db.Uuid
+  name           String
+  amountPerPiece Decimal         @db.Decimal(12, 2)
+  total          Decimal         @db.Decimal(16, 2)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  batch          ProductionBatch @relation(fields: [batchId], references: [id], onDelete: Restrict)
+
+  @@index([batchId])
+}
+
+model AuthState {
+  id             Int      @id @default(1)
+  passwordHash   String
+  sessionVersion Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model LoginAttempt {
+  id        String   @id @default(uuid()) @db.Uuid
+  success   Boolean
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([success, createdAt])
+}
+
+model AuditLog {
+  id        String      @id @default(uuid()) @db.Uuid
+  action    AuditAction
+  entity    String
+  entityId  String?
+  before    Json?
+  after     Json?
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  @@index([entity, createdAt])
+  @@index([action, createdAt])
+}
