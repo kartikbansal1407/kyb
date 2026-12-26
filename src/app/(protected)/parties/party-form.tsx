@@ -41,7 +41,7 @@ export function PartyForm({
           {party ? (
             <>
               <input type="hidden" name="type" value={party.type} />
-              <span className="rounded border border-slate-200 bg-slate-50 px-3 py-2 font-normal">
+              <span className="rounded border border-border bg-secondary px-3 py-2 font-normal text-secondary-foreground">
                 {party.type === "CUSTOMER" ? "Customer" : "Supplier"}
               </span>
             </>
@@ -74,7 +74,7 @@ export function PartyForm({
         </label>
       </div>
 
-      <fieldset className="grid gap-3 rounded border border-slate-200 p-3 sm:grid-cols-2">
+      <fieldset className="grid gap-3 rounded border border-border p-3 sm:grid-cols-2">
         <legend className="px-1 text-sm font-semibold">Opening balance</legend>
         <label className="grid gap-1 text-sm font-medium">
           Opening GST balance

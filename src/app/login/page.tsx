@@ -9,7 +9,7 @@ export default async function LoginPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-secondary px-4 py-8">
       <section
-        className="w-full max-w-md rounded-xl border border-background bg-white p-8 shadow-lg"
+        className="w-full max-w-md rounded-xl border border-border bg-surface p-8 shadow-lg"
         aria-labelledby="login-title"
       >
         <div className="flex items-center gap-2 mb-2">

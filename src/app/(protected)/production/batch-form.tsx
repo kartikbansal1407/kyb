@@ -237,7 +237,7 @@ export function BatchForm({
                 const short = after.isNegative();
                 return (
                   <tr key={line.materialId} className="border-b border-slate-100">
-                    <td>{line.name} <span className="small text-slate-500">({line.unit})</span></td>
+                    <td>{line.name} <span className="small text-muted-foreground">({line.unit})</span></td>
                     <td className="num font-mono">{new Decimal(line.qtyPerPiece).toString()}</td>
                     <td className="num font-mono">{new Decimal(line.wastagePercent).toString()}</td>
                     <td className="num font-mono">{line.quantityUsed.toFixed(3)}</td>
