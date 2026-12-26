@@ -16,6 +16,19 @@ function money(value: Decimal): string {
   return value.toFixed(2);
 }
 
+function marginStatus(margin: Decimal, marginPercent: Decimal) {
+  if (margin.isNegative()) {
+    return { variant: "danger" as const, label: "Loss", color: "text-danger", border: "border-danger/20 bg-danger/5" };
+  }
+  if (marginPercent.lt(10)) {
+    return { variant: "warning" as const, label: "Low margin", color: "text-warning", border: "border-warning/20 bg-warning/5" };
+  }
+  if (marginPercent.lt(25)) {
+    return { variant: "primary" as const, label: "Moderate", color: "text-primary", border: "border-primary/20 bg-primary/5" };
+  }
+  return { variant: "success" as const, label: "Healthy", color: "text-success", border: "border-success/20 bg-success/5" };
+}
+
 export default async function ProductCostingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!UUID_PATTERN.test(id)) notFound();
@@ -23,6 +36,7 @@ export default async function ProductCostingPage({ params }: { params: Promise<{
   if (!data) notFound();
   const { product, live, batches } = data;
   const sellingPrice = new Decimal(product.sellingPrice.toString());
+  const status = marginStatus(live.margin, live.marginPercent);
 
   return (
     <main className="page">
@@ -31,14 +45,30 @@ export default async function ProductCostingPage({ params }: { params: Promise<{
         <Link href={`/costing/products/${product.id}/edit`} className="rounded-lg border border-primary bg-primary text-white px-4 py-2 text-sm font-medium">Edit costing</Link>
       </SectionHead>
 
-      <section className="grid gap-4 sm:grid-cols-3">
+      <section className="grid gap-4 sm:grid-cols-2">
         <StatCard label="Cost per piece" value={`₹${money(live.costPerPiece)}`} />
         <StatCard label="Selling price" value={`₹${money(sellingPrice)}`} />
-        <StatCard label="Margin per piece" value={`₹${money(live.margin)}`}>
-          <span className={`text-xs font-semibold ${live.margin.isNegative() ? "text-danger" : "text-success"}`}>
-            {live.marginPercent.toFixed(2)}% of selling price
-          </span>
-        </StatCard>
+      </section>
+
+      <section className="section">
+        <div className={`rounded-xl p-6 shadow-sm ${status.border}`}>
+          <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Margin per piece</p>
+              <div className="mt-1 flex items-baseline gap-1">
+                <span className={`text-3xl font-bold font-mono ${status.color}`}>
+                  ₹{money(live.margin)}
+                </span>
+              </div>
+              <p className={`mt-2 text-sm font-semibold ${status.color}`}>
+                {live.marginPercent.toFixed(2)}% of selling price · {status.label}
+              </p>
+            </div>
+            <Badge variant={status.variant} className="px-3 py-1.5 text-xs font-semibold">
+              {status.label}
+            </Badge>
+          </div>
+        </div>
       </section>
 
       {live.missingRateMaterials.length > 0 && (
