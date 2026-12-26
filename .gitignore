@@ -11,3 +11,15 @@ test-results/
 backups/
 exports/
 *.log
+*.tsbuildinfo
+# TypeScript build cache
+*.tsbuildinfo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/*
+!.vscode/extensions.json
