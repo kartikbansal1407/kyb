@@ -10,6 +10,7 @@ import { logoutAllAction, requestBackupAction, requestExportAction, deleteAllDat
 import { Card, CardHead } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { DeleteDataForm } from "./delete-data-form";
+import { SectionHead } from "@/components/ui/section";
 
 export const dynamic = "force-dynamic";
 
@@ -74,12 +75,7 @@ export default async function SettingsPage() {
 
   return (
     <main className="page">
-      <div className="section-head">
-        <div>
-          <p className="small">SETTINGS</p>
-          <h1>Settings</h1>
-        </div>
-      </div>
+      <SectionHead title="Settings" desc="Manage your business details, security, backups and data." />
 
       <section className="section">
         <CardHead title="Business details" desc="Shown on printed GST invoices and bills." />
@@ -93,9 +89,9 @@ export default async function SettingsPage() {
         <div className="mt-3">
           <PasswordForm />
         </div>
-        <div className="mt-4 border-t border-slate-200 pt-3">
+        <div className="mt-6 border-t border-border pt-4">
           <form action={logoutAllAction}>
-            <Button variant="danger" type="submit">
+            <Button variant="danger" type="submit" className="w-full">
               Log out all devices
             </Button>
           </form>
@@ -104,15 +100,36 @@ export default async function SettingsPage() {
 
       <section className="section">
         <CardHead title="Backups" />
-        <dl className="mt-3 grid gap-1 text-sm">
-          <div className="flex justify-between"><dt className="small">Backup copy folder in use</dt><dd className="font-medium break-all">{copyFolder}</dd></div>
-          <div className="flex justify-between"><dt className="small">Last verified backup</dt><dd className="font-medium">{safety.lastBackupAt ? new Date(safety.lastBackupAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) : "None yet"}</dd></div>
-          <div className="flex justify-between"><dt className="small">Second copy</dt><dd className={`font-medium ${safety.secondCopySucceeded && !safety.secondCopyMissing ? "text-green-700" : "text-red-700"}`}>{safety.secondCopySucceeded && !safety.secondCopyMissing ? "Succeeded" : "Failed or not set up"}</dd></div>
-          <div className="flex justify-between"><dt className="small">Nightly restore check</dt><dd className={`font-medium ${safety.restoreCheckFailed ? "text-red-700" : "text-slate-800"}`}>{safety.lastRestoreCheckAt ? `${safety.restoreCheckFailed ? "Failed" : "Passed"} (${new Date(safety.lastRestoreCheckAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })})` : "Not run yet"}</dd></div>
-          <div className="flex justify-between"><dt className="small">Free space (database / backups)</dt><dd className={`font-medium ${safety.diskLow ? "text-red-700" : "text-slate-800"}`}>{formatGigabytes(safety.disk.databaseFreeBytes)} / {formatGigabytes(safety.disk.backupsFreeBytes)}</dd></div>
+        <dl className="mt-3 grid gap-2 text-sm">
+          <div className="flex justify-between border-b border-border pb-2">
+            <dt className="small text-muted-foreground">Backup copy folder in use</dt>
+            <dd className="font-medium break-all text-foreground">{copyFolder}</dd>
+          </div>
+          <div className="flex justify-between border-b border-border pb-2">
+            <dt className="small text-muted-foreground">Last verified backup</dt>
+            <dd className="font-medium text-foreground">{safety.lastBackupAt ? new Date(safety.lastBackupAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) : "None yet"}</dd>
+          </div>
+          <div className="flex justify-between border-b border-border pb-2">
+            <dt className="small text-muted-foreground">Second copy</dt>
+            <dd className={`font-medium ${safety.secondCopySucceeded && !safety.secondCopyMissing ? "text-success" : "text-danger"}`}>
+              {safety.secondCopySucceeded && !safety.secondCopyMissing ? "Succeeded" : "Failed or not set up"}
+            </dd>
+          </div>
+          <div className="flex justify-between border-b border-border pb-2">
+            <dt className="small text-muted-foreground">Nightly restore check</dt>
+            <dd className={`font-medium ${safety.restoreCheckFailed ? "text-danger" : "text-muted-foreground"}`}>
+              {safety.lastRestoreCheckAt ? `${safety.restoreCheckFailed ? "Failed" : "Passed"} (${new Date(safety.lastRestoreCheckAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })})` : "Not run yet"}
+            </dd>
+          </div>
+          <div className="flex justify-between pb-2">
+            <dt className="small text-muted-foreground">Free space (database / backups)</dt>
+            <dd className={`font-medium ${safety.diskLow ? "text-danger" : "text-muted-foreground"}`}>
+              {formatGigabytes(safety.disk.databaseFreeBytes)} / {formatGigabytes(safety.disk.backupsFreeBytes)}
+            </dd>
+          </div>
         </dl>
 
-        <div className="mt-4 flex flex-wrap gap-3">
+        <div className="mt-6 flex flex-wrap gap-3">
           <form action={requestBackupAction}>
             <Button variant="primary" type="submit">Back up now</Button>
           </form>
@@ -121,9 +138,9 @@ export default async function SettingsPage() {
           </form>
         </div>
 
-        <h3 className="mt-6 text-sm font-semibold">Recent backups</h3>
+        <h3 className="mt-6 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Recent backups</h3>
         {backups.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-600">No backups found yet.</p>
+          <p className="mt-2 text-sm text-muted-foreground">No backups found yet.</p>
         ) : (
           <div className="mt-2 table-wrap">
             <table className="data">
@@ -137,11 +154,11 @@ export default async function SettingsPage() {
               </thead>
               <tbody>
                 {backups.map((backup) => (
-                  <tr key={backup.name} className="border-b border-slate-100">
-                    <td className="font-mono text-xs">{backup.name}</td>
+                  <tr key={backup.name} className="border-b border-border">
+                    <td className="font-mono text-[0.75rem]">{backup.name}</td>
                     <td className="right">{formatSize(backup.size)}</td>
                     <td>{backup.modifiedAt}</td>
-                    <td className={`font-medium ${backup.checkPassed ? "text-green-700" : "text-red-700"}`}>{backup.checkPassed ? "Passed" : "Failed"}</td>
+                    <td className={`font-medium ${backup.checkPassed ? "text-success" : "text-danger"}`}>{backup.checkPassed ? "Passed" : "Failed"}</td>
                   </tr>
                 ))}
               </tbody>

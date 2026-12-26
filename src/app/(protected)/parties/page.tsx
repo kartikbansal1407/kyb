@@ -6,6 +6,9 @@ import { PartyForm } from "./party-form";
 import { PartyActiveToggle } from "./active-toggle";
 import { Card, CardHead } from "@/components/ui/card";
 import { Input, Select } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { SectionHead } from "@/components/ui/section";
 
 export const dynamic = "force-dynamic";
 
@@ -61,12 +64,9 @@ export default async function PartiesPage({
 
   return (
     <main className="page">
-      <div className="section-head">
-        <div>
-          <p className="small">MASTER DATA</p>
-          <h1>Parties</h1>
-        </div>
-      </div>
+      <SectionHead title="Parties" desc="Customers and suppliers with opening balances.">
+        <Link href="/parties/new" className="rounded-lg border border-primary bg-primary text-white px-4 py-2 text-sm font-medium">+ Add party</Link>
+      </SectionHead>
 
       <section className="section">
         <CardHead title="Add a party" />
@@ -88,57 +88,63 @@ export default async function PartiesPage({
             <option value="active">Active</option>
             <option value="archived">Archived</option>
           </Select>
-          <button type="submit" className="rounded border border-blue-900 bg-blue-900 text-white px-4 py-2 text-sm font-medium">Filter</button>
-          {query && <Link href="/parties" className="px-1 py-2 text-sm text-slate-600 underline">Clear</Link>}
+          <Button variant="primary" type="submit" size="sm">Filter</Button>
+          {query && <Link href="/parties" className="px-1 py-2 text-xs text-muted-foreground underline">Clear</Link>}
         </form>
 
-        <div className="table-wrap">
-          <table className="data">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Type</th>
-                <th>Phone</th>
-                <th>State</th>
-                <th>GSTIN</th>
-                <th className="right">Opening GST</th>
-                <th className="right">Opening non-GST</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.length === 0 ? (
-                <tr><td colSpan={9} className="text-slate-600">No parties found.</td></tr>
-              ) : rows.map((party) => (
-                <tr key={party.id} className="border-b border-slate-100">
-                  <td>
-                    <Link href={`/parties/${party.id}`} className="hover:underline font-medium">{party.name}</Link>
-                  </td>
-                  <td>{party.type === "CUSTOMER" ? "Customer" : "Supplier"}</td>
-                  <td>{party.phone}</td>
-                  <td>{party.state}</td>
-                  <td>{party.gstin ?? "—"}</td>
-                  <td className="right font-mono">{party.openingBalanceGst.toFixed(2)}</td>
-                  <td className="right font-mono">{party.openingBalanceNonGst.toFixed(2)}</td>
-                  <td>{party.isActive ? <span className="green">Active</span> : <span className="red">Archived</span>}</td>
-                  <td>
-                    <div className="flex items-center gap-2">
-                      <Link href={`/parties/${party.id}`} className="text-xs underline">Edit</Link>
-                      <PartyActiveToggle id={party.id} isActive={party.isActive} />
-                    </div>
-                  </td>
+        <Card>
+          <div className="table-wrap">
+            <table className="data">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Type</th>
+                  <th>Phone</th>
+                  <th>State</th>
+                  <th>GSTIN</th>
+                  <th className="right">Opening GST</th>
+                  <th className="right">Opening non-GST</th>
+                  <th>Status</th>
+                  <th>Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {rows.length === 0 ? (
+                  <tr><td colSpan={9} className="text-muted-foreground">No parties found.</td></tr>
+                ) : rows.map((party) => (
+                  <tr key={party.id} className="border-b border-border">
+                    <td>
+                      <Link href={`/parties/${party.id}`} className="hover:underline font-medium">{party.name}</Link>
+                    </td>
+                    <td>{party.type === "CUSTOMER" ? "Customer" : "Supplier"}</td>
+                    <td>{party.phone}</td>
+                    <td>{party.state}</td>
+                    <td>{party.gstin ?? "—"}</td>
+                    <td className="right font-mono">{party.openingBalanceGst.toFixed(2)}</td>
+                    <td className="right font-mono">{party.openingBalanceNonGst.toFixed(2)}</td>
+                    <td>
+                      <Badge variant={party.isActive ? "success" : "danger"}>
+                        {party.isActive ? "Active" : "Archived"}
+                      </Badge>
+                    </td>
+                    <td>
+                      <div className="flex items-center gap-2">
+                        <Link href={`/parties/${party.id}`} className="text-xs underline hover:text-primary">Edit</Link>
+                        <PartyActiveToggle id={party.id} isActive={party.isActive} />
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
 
-        <div className="mt-3 flex items-center justify-between text-sm text-slate-600">
+        <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
           <span>Page {page} of {totalPages} ({total} total)</span>
           <div className="flex gap-2">
-            {page > 1 && <Link href={buildHref(query, status, type, page - 1)} className="underline">Previous</Link>}
-            {page < totalPages && <Link href={buildHref(query, status, type, page + 1)} className="underline">Next</Link>}
+            {page > 1 && <Link href={buildHref(query, status, type, page - 1)} className="underline hover:text-primary">Previous</Link>}
+            {page < totalPages && <Link href={buildHref(query, status, type, page + 1)} className="underline hover:text-primary">Next</Link>}
           </div>
         </div>
       </section>

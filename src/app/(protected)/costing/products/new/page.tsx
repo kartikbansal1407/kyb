@@ -3,6 +3,8 @@ import { requireSession } from "@/lib/session";
 import { prisma } from "@/lib/db";
 import { materialRatesFor } from "@/lib/costing";
 import { ProductCostingForm } from "../../product-costing-form";
+import { SectionHead } from "@/components/ui/section";
+import { Card } from "@/components/ui/card";
 
 export const dynamic = "force-dynamic";
 
@@ -23,15 +25,12 @@ export default async function NewProductCostingPage() {
   });
 
   return (
-    <main className="mx-auto max-w-6xl p-6">
-      <div>
-        <p className="text-xs font-semibold tracking-widest text-slate-500">COSTING</p>
-        <h1 className="mt-1 text-2xl font-bold">Add product costing</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Create a product and its costing together. Costs and margins stay in Costing.
-        </p>
-      </div>
-      <ProductCostingForm materials={materials} rateMap={rateMap} />
+    <main className="page">
+      <SectionHead title="Add product costing" desc="Create a product and its costing together. Costs and margins stay in Costing." />
+
+      <Card>
+        <ProductCostingForm materials={materials} rateMap={rateMap} />
+      </Card>
     </main>
   );
 }

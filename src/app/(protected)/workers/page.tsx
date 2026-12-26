@@ -3,6 +3,11 @@ import { prisma } from "@/lib/db";
 import { requireSession } from "@/lib/session";
 import { WorkerForm } from "./worker-form";
 import { WorkerActiveToggle } from "./active-toggle";
+import { Card, CardHead } from "@/components/ui/card";
+import { Input, Select } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { SectionHead } from "@/components/ui/section";
 
 export const dynamic = "force-dynamic";
 
@@ -46,70 +51,71 @@ export default async function WorkersPage({
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
-    <main className="mx-auto max-w-5xl p-6">
-      <div>
-        <p className="text-xs font-semibold tracking-widest text-slate-500">MASTER DATA</p>
-        <h1 className="mt-1 text-2xl font-bold">Workers</h1>
-      </div>
+    <main className="page">
+      <SectionHead title="Workers" desc="Manage your workforce and labour payments.">
+        <Link href="/workers/new" className="rounded-lg border border-primary bg-primary text-white px-4 py-2 text-sm font-medium">+ Add worker</Link>
+      </SectionHead>
 
-      <section className="mt-6 rounded-lg border border-slate-200 bg-white p-5">
-        <h2 className="text-base font-semibold">Add a worker</h2>
+      <section className="section">
+        <CardHead title="Add a worker" />
         <div className="mt-3">
           <WorkerForm />
         </div>
       </section>
 
-      <section className="mt-6 rounded-lg border border-slate-200 bg-white p-5">
-        <form method="get" action="/workers" className="flex flex-wrap items-end gap-3">
-          <label className="grid gap-1 text-sm font-medium">
-            Search
-            <input name="q" defaultValue={query} placeholder="Worker name" className="rounded border border-slate-300 px-3 py-2 font-normal" />
-          </label>
-          <label className="grid gap-1 text-sm font-medium">
-            Show
-            <select name="status" defaultValue={status} className="rounded border border-slate-300 px-3 py-2 font-normal">
-              <option value="active">Active</option>
-              <option value="archived">Archived</option>
-            </select>
-          </label>
-          <button type="submit" className="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white">Filter</button>
+      <section className="section">
+        <CardHead title="All workers" desc={query ? `Showing results for "${query}"` : undefined} />
+        <form method="get" action="/workers" className="flex flex-wrap items-end gap-3 mb-4">
+          <Input label="Search" name="q" defaultValue={query} placeholder="Worker name" />
+          <Select label="Show" name="status" defaultValue={status || undefined}>
+            <option value="active">Active</option>
+            <option value="archived">Archived</option>
+          </Select>
+          <Button variant="primary" type="submit" size="sm">Filter</Button>
+          {query && <Link href="/workers" className="px-1 py-2 text-xs text-muted-foreground underline">Clear</Link>}
         </form>
 
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 text-slate-600">
-              <tr>
-                <th className="py-2 pr-4">Name</th>
-                <th className="py-2 pr-4">Status</th>
-                <th className="py-2">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.length === 0 ? (
-                <tr><td colSpan={3} className="py-4 text-slate-500">No workers found.</td></tr>
-              ) : rows.map((worker) => (
-                <tr key={worker.id} className="border-b border-slate-100">
-                  <td className="py-2 pr-4">
-                    <Link href={`/workers/${worker.id}`} className="font-medium underline">{worker.name}</Link>
-                  </td>
-                  <td className="py-2 pr-4">{worker.isActive ? "Active" : "Archived"}</td>
-                  <td className="py-2">
-                    <div className="flex items-center gap-3">
-                      <Link href={`/workers/${worker.id}`} className="text-xs underline">Edit</Link>
-                      <WorkerActiveToggle id={worker.id} isActive={worker.isActive} />
-                    </div>
-                  </td>
+        <Card>
+          <div className="table-wrap">
+            <table className="data">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Status</th>
+                  <th>Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {rows.length === 0 ? (
+                  <tr><td colSpan={3} className="text-muted-foreground">No workers found.</td></tr>
+                ) : rows.map((worker) => (
+                  <tr key={worker.id} className="border-b border-border">
+                    <td className="font-medium">
+                      <Link href={`/workers/${worker.id}`} className="hover:underline">{worker.name}</Link>
+                    </td>
+                    <td>
+                      <Badge variant={worker.isActive ? "success" : "danger"}>
+                        {worker.isActive ? "Active" : "Archived"}
+                      </Badge>
+                    </td>
+                    <td>
+                      <div className="flex items-center gap-2">
+                        <Link href={`/workers/${worker.id}`} className="text-xs underline hover:text-primary">Edit</Link>
+                        <WorkerActiveToggle id={worker.id} isActive={worker.isActive} />
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
 
-        <div className="mt-4 flex items-center justify-between text-sm text-slate-600">
+        <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
           <span>Page {page} of {totalPages} ({total} total)</span>
-          <div className="flex gap-3">
-            {page > 1 && <Link href={buildHref(query, status, page - 1)} className="underline">Previous</Link>}
-            {page < totalPages && <Link href={buildHref(query, status, page + 1)} className="underline">Next</Link>}
+          <div className="flex gap-2">
+            {page > 1 && <Link href={buildHref(query, status, page - 1)} className="underline hover:text-primary">Previous</Link>}
+            {page < totalPages && <Link href={buildHref(query, status, page + 1)} className="underline hover:text-primary">Next</Link>}
           </div>
         </div>
       </section>

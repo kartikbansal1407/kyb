@@ -1,8 +1,11 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/session";
 import { prisma } from "@/lib/db";
 import { materialRatesFor } from "@/lib/costing";
 import { ProductCostingForm } from "../../../product-costing-form";
+import { CardHead, Card } from "@/components/ui/card";
+import { SectionHead } from "@/components/ui/section";
 
 export const dynamic = "force-dynamic";
 
@@ -64,15 +67,14 @@ export default async function EditProductCostingPage({ params }: { params: Promi
   };
 
   return (
-    <main className="mx-auto max-w-6xl p-6">
-      <div>
-        <p className="text-xs font-semibold tracking-widest text-slate-500">COSTING</p>
-        <h1 className="mt-1 text-2xl font-bold">Edit product costing</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Edit the product master fields, recipe, labour cost and miscellaneous costs together.
-        </p>
-      </div>
-      <ProductCostingForm productId={product.id} materials={materials} rateMap={rateMap} initial={initial} />
+    <main className="page">
+      <SectionHead title="Edit product costing" desc="Edit the product master fields, recipe, labour cost and miscellaneous costs together.">
+        <Link href="/costing" className="text-sm text-muted-foreground underline hover:text-primary">Back to costing</Link>
+      </SectionHead>
+
+      <Card>
+        <ProductCostingForm productId={product.id} materials={materials} rateMap={rateMap} initial={initial} />
+      </Card>
     </main>
   );
 }

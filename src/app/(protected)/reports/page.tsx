@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireSession } from "@/lib/session";
 import { Card, CardHead } from "@/components/ui/card";
+import { SectionHead } from "@/components/ui/section";
 
 export const dynamic = "force-dynamic";
 
@@ -17,21 +18,19 @@ export default async function ReportsPage() {
 
   return (
     <main className="page">
-      <div className="section-head">
-        <div>
-          <p className="small">REPORTS</p>
-          <h1>Reports</h1>
-        </div>
-      </div>
+      <SectionHead title="Reports" desc="Each report has date filters, a table and a Download CSV button." />
 
       <section className="section">
-        <CardHead title="All reports" desc="Each report has date filters, a table and a Download CSV button." />
-        <div className="mt-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <CardHead title="All reports" />
+        <div className="mt-4 grid gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {REPORTS.map((report) => (
-            <Card key={report.href} padded>
-              <h2 className="text-base font-semibold">{report.title}</h2>
-              <p className="mt-1 small text-slate-600">{report.detail}</p>
-              <Link href={report.href} className="mt-3 inline-block text-sm underline hover:text-blue-900">Open report →</Link>
+            <Card key={report.href} className="elevated">
+              <div className="flex flex-col gap-2">
+                <Link href={report.href} className="text-base font-semibold text-foreground hover:text-primary">
+                  {report.title}
+                </Link>
+                <p className="text-sm text-muted-foreground">{report.detail}</p>
+              </div>
             </Card>
           ))}
         </div>

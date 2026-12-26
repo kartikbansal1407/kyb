@@ -4,6 +4,9 @@ import { notFound } from "next/navigation";
 import { loadProductCosting } from "@/lib/costing";
 import { formatDateOnly } from "@/lib/dates";
 import { MiscCostManager } from "../../misc-cost-manager";
+import { Card, CardHead, StatCard } from "@/components/ui/card";
+import { SectionHead } from "@/components/ui/section";
+import { Badge } from "@/components/ui/badge";
 
 export const dynamic = "force-dynamic";
 
@@ -22,93 +25,82 @@ export default async function ProductCostingPage({ params }: { params: Promise<{
   const sellingPrice = new Decimal(product.sellingPrice.toString());
 
   return (
-    <main className="mx-auto max-w-6xl p-6">
-      <Link href="/costing" className="text-sm text-slate-600 underline">Back to costing</Link>
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">{product.name} — {product.color}</h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Live cost uses the current recipe, active misc costs and weighted-average material rates.
-          </p>
-        </div>
-        <Link href={`/costing/products/${product.id}/edit`} className="rounded border border-slate-300 px-3 py-2 text-sm">
-          Edit costing
-        </Link>
-      </div>
+    <main className="page">
+      <SectionHead title={product.name} desc={`${product.color} · Live cost uses the current recipe, active misc costs and weighted-average material rates.`}>
+        <Link href="/costing" className="text-sm text-muted-foreground underline hover:text-primary">Back to costing</Link>
+        <Link href={`/costing/products/${product.id}/edit`} className="rounded-lg border border-primary bg-primary text-white px-4 py-2 text-sm font-medium">Edit costing</Link>
+      </SectionHead>
 
-      <section className="mt-6 grid gap-3 sm:grid-cols-3">
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <p className="text-sm text-slate-600">Cost per piece</p>
-          <p className="mt-1 text-2xl font-bold">₹{money(live.costPerPiece)}</p>
-        </div>
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <p className="text-sm text-slate-600">Selling price</p>
-          <p className="mt-1 text-2xl font-bold">₹{money(sellingPrice)}</p>
-        </div>
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <p className="text-sm text-slate-600">Margin per piece</p>
-          <p className={`mt-1 text-2xl font-bold ${live.margin.isNegative() ? "text-red-700" : ""}`}>
-            ₹{money(live.margin)}
-          </p>
-          <p className="text-xs text-slate-500">{live.marginPercent.toFixed(2)}% of selling price</p>
-        </div>
+      <section className="grid gap-4 sm:grid-cols-3">
+        <StatCard label="Cost per piece" value={`₹${money(live.costPerPiece)}`} />
+        <StatCard label="Selling price" value={`₹${money(sellingPrice)}`} />
+        <StatCard label="Margin per piece" value={`₹${money(live.margin)}`}>
+          <span className={`text-xs font-semibold ${live.margin.isNegative() ? "text-danger" : "text-success"}`}>
+            {live.marginPercent.toFixed(2)}% of selling price
+          </span>
+        </StatCard>
       </section>
 
       {live.missingRateMaterials.length > 0 && (
-        <p className="mt-4 rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-          No rate yet for: {live.missingRateMaterials.join(", ")}. Add a purchase or an opening rate so the cost is complete.
-        </p>
+        <div className="mt-4 rounded-lg border border-warning/20 bg-warning/5 p-3">
+          <p className="text-sm text-warning">No rate yet for: {live.missingRateMaterials.join(", ")}. Add a purchase or an opening rate so the cost is complete.</p>
+        </div>
       )}
 
-      <section className="mt-6 rounded-lg border border-slate-200 bg-white p-5">
-        <h2 className="text-base font-semibold">Recipe cost</h2>
+      <section className="section">
+        <CardHead title="Recipe cost" />
         <div className="mt-3 overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 text-slate-600">
+          <table className="data">
+            <thead>
               <tr>
-                <th className="py-2 pr-4">Raw material</th>
-                <th className="py-2 pr-4 text-right">Per piece</th>
-                <th className="py-2 pr-4 text-right">Wastage %</th>
-                <th className="py-2 pr-4 text-right">Average rate</th>
-                <th className="py-2 pr-4 text-right">Cost / piece</th>
+                <th>Raw material</th>
+                <th className="right">Per piece</th>
+                <th className="right">Wastage %</th>
+                <th className="right">Average rate</th>
+                <th className="right">Cost / piece</th>
               </tr>
             </thead>
             <tbody>
               {live.lines.length === 0 ? (
-                <tr><td colSpan={5} className="py-4 text-slate-500">No recipe yet.</td></tr>
+                <tr><td colSpan={5} className="text-muted-foreground">No recipe yet.</td></tr>
               ) : live.lines.map((line) => (
-                <tr key={line.materialId} className="border-b border-slate-100">
-                  <td className="py-2 pr-4">{line.name} <span className="text-xs text-slate-500">({line.unit})</span></td>
-                  <td className="py-2 pr-4 text-right font-mono">{new Decimal(line.qtyPerPiece).toString()}</td>
-                  <td className="py-2 pr-4 text-right font-mono">{new Decimal(line.wastagePercent).toString()}</td>
-                  <td className="py-2 pr-4 text-right font-mono">
-                    {line.rate ? line.rate.toFixed(2) : <span className="text-amber-700">no rate</span>}
-                  </td>
-                  <td className="py-2 pr-4 text-right font-mono">
-                    {line.cost ? money(line.cost) : <span className="text-amber-700">—</span>}
-                  </td>
+                <tr key={line.materialId} className="border-b border-border">
+                  <td>{line.name} <span className="text-[0.75rem] text-muted-foreground">({line.unit})</span></td>
+                  <td className="right font-mono">{new Decimal(line.qtyPerPiece).toString()}</td>
+                  <td className="right font-mono">{new Decimal(line.wastagePercent).toString()}</td>
+                  <td className="right font-mono">{line.rate ? line.rate.toFixed(2) : <span className="text-warning">no rate</span>}</td>
+                  <td className="right font-mono">{line.cost ? money(line.cost) : <span className="text-warning">—</span>}</td>
                 </tr>
               ))}
-            </tbody>
-            <tfoot>
-              <tr className="border-t border-slate-300 font-semibold">
-                <td className="py-2 pr-4" colSpan={4}>Raw material cost</td>
-                <td className="py-2 pr-4 text-right font-mono">{money(live.rawMaterial)}</td>
+              <tr className="border-t border-border font-semibold">
+                <td className="right" colSpan={4}>Raw material cost</td>
+                <td className="right font-mono">{money(live.rawMaterial)}</td>
               </tr>
-            </tfoot>
+            </tbody>
           </table>
         </div>
-        <dl className="mt-4 grid gap-1 text-sm sm:max-w-sm">
-          <div className="flex justify-between"><dt>Raw material</dt><dd className="font-mono">₹{money(live.rawMaterial)}</dd></div>
-          <div className="flex justify-between"><dt>Labour</dt><dd className="font-mono">₹{money(live.labour)}</dd></div>
-          <div className="flex justify-between"><dt>Miscellaneous</dt><dd className="font-mono">₹{money(live.miscellaneous)}</dd></div>
-          <div className="flex justify-between border-t border-slate-300 pt-1 font-semibold"><dt>Cost per piece</dt><dd className="font-mono">₹{money(live.costPerPiece)}</dd></div>
+        <dl className="mt-4 grid gap-2 text-sm sm:max-w-sm">
+          <div className="flex justify-between border-b border-border pb-1">
+            <dt className="text-xs text-muted-foreground">Raw material</dt>
+            <dd className="font-mono">₹{money(live.rawMaterial)}</dd>
+          </div>
+          <div className="flex justify-between border-b border-border pb-1">
+            <dt className="text-xs text-muted-foreground">Labour</dt>
+            <dd className="font-mono">₹{money(live.labour)}</dd>
+          </div>
+          <div className="flex justify-between border-b border-border pb-1">
+            <dt className="text-xs text-muted-foreground">Miscellaneous</dt>
+            <dd className="font-mono">₹{money(live.miscellaneous)}</dd>
+          </div>
+          <div className="flex justify-between pt-1 font-semibold">
+            <dt className="text-xs text-muted-foreground">Cost per piece</dt>
+            <dd className="font-mono">₹{money(live.costPerPiece)}</dd>
+          </div>
         </dl>
       </section>
 
-      <section className="mt-6 rounded-lg border border-slate-200 bg-white p-5">
-        <h2 className="text-base font-semibold">Misc costs per piece</h2>
-        <p className="mb-3 mt-1 text-sm text-slate-600">Only active misc costs are included in new production batches.</p>
+      <section className="section">
+        <CardHead title="Misc costs per piece" desc="Only active misc costs are included in new production batches." />
         <MiscCostManager
           productId={product.id}
           rows={product.miscCosts.map((line) => ({
@@ -120,30 +112,32 @@ export default async function ProductCostingPage({ params }: { params: Promise<{
         />
       </section>
 
-      <section className="mt-6 rounded-lg border border-slate-200 bg-white p-5">
-        <h2 className="text-base font-semibold">Recent batch costs</h2>
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 text-slate-600">
+      <section className="section">
+        <CardHead title="Recent batch costs" />
+        <div className="table-wrap">
+          <table className="data">
+            <thead>
               <tr>
-                <th className="py-2 pr-4">Date</th>
-                <th className="py-2 pr-4">Worker</th>
-                <th className="py-2 pr-4 text-right">Pieces</th>
-                <th className="py-2 pr-4 text-right">Cost / piece</th>
-                <th className="py-2 pr-4">Flag</th>
+                <th className="right">Date</th>
+                <th>Worker</th>
+                <th className="right">Pieces</th>
+                <th className="right">Cost / piece</th>
+                <th>Flag</th>
               </tr>
             </thead>
             <tbody>
               {batches.length === 0 ? (
-                <tr><td colSpan={5} className="py-4 text-slate-500">No batches yet.</td></tr>
+                <tr><td colSpan={5} className="text-muted-foreground">No batches yet.</td></tr>
               ) : batches.map((batch) => (
-                <tr key={batch.id} className="border-b border-slate-100">
-                  <td className="py-2 pr-4">{formatDateOnly(batch.date)}</td>
-                  <td className="py-2 pr-4">{batch.worker.name}</td>
-                  <td className="py-2 pr-4 text-right font-mono">{batch.qtyMade.toString()}</td>
-                  <td className="py-2 pr-4 text-right font-mono">{batch.costPerPiece.toFixed(2)}</td>
-                  <td className="py-2 text-xs">
-                    {batch.hasMissingRate ? <span className="text-amber-700">Incomplete snapshot</span> : <span className="text-green-700">Complete</span>}
+                <tr key={batch.id} className="border-b border-border">
+                  <td className="right text-[0.75rem]">{formatDateOnly(batch.date)}</td>
+                  <td>{batch.worker.name}</td>
+                  <td className="right font-mono">{batch.qtyMade.toString()}</td>
+                  <td className="right font-mono">{batch.costPerPiece.toFixed(2)}</td>
+                  <td>
+                    <Badge variant={batch.hasMissingRate ? "warning" : "success"} className="text-[0.75rem]">
+                      {batch.hasMissingRate ? "Incomplete snapshot" : "Complete"}
+                    </Badge>
                   </td>
                 </tr>
               ))}

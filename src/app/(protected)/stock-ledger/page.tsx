@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/db";
 import { requireSession } from "@/lib/session";
 import { formatDateOnly } from "@/lib/dates";
+import { CardHead } from "@/components/ui/card";
+import { SectionHead } from "@/components/ui/section";
 
 export const dynamic = "force-dynamic";
 
@@ -26,52 +28,49 @@ export default async function StockLedgerPage({
   });
 
   return (
-    <main className="mx-auto max-w-5xl p-6">
-      <p className="text-xs font-semibold tracking-widest text-slate-500">STOCK</p>
-      <h1 className="mt-1 text-2xl font-bold">Stock ledger</h1>
-      <p className="mt-1 text-sm text-slate-600">
-        Every movement is append-only. Edits and deletes add REVERSAL rows instead of changing history.
-      </p>
+    <main className="page">
+      <SectionHead title="Stock ledger" desc="Every movement is append-only. Edits and deletes add REVERSAL rows instead of changing history." />
 
-      <section className="mt-6 rounded-lg border border-slate-200 bg-white p-5">
-        <form method="get" action="/stock-ledger" className="flex items-end gap-2">
-          <label className="grid gap-1 text-sm font-medium">
+      <section className="section">
+        <CardHead title="Filter movements" />
+        <form method="get" action="/stock-ledger" className="flex items-end gap-2 mb-4">
+          <label className="grid gap-1 text-xs font-medium">
             Reason
-            <select name="reason" defaultValue={reason ?? ""} className="rounded border border-slate-300 px-3 py-2 font-normal">
+            <select name="reason" defaultValue={reason ?? ""} className="rounded-lg border border-input-border bg-white text-sm px-3 py-2 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
               <option value="">All</option>
               {REASONS.map((item) => (
                 <option key={item} value={item}>{item}</option>
               ))}
             </select>
           </label>
-          <button type="submit" className="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white">Filter</button>
+          <button type="submit" className="rounded-lg border border-input-border bg-white text-sm px-3 py-2 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">Filter</button>
         </form>
 
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 text-slate-600">
+        <div className="table-wrap">
+          <table className="data">
+            <thead>
               <tr>
-                <th className="py-2 pr-4">Date</th>
-                <th className="py-2 pr-4">Item</th>
-                <th className="py-2 pr-4">Change</th>
-                <th className="py-2 pr-4">Reason</th>
-                <th className="py-2 pr-4">Reference</th>
+                <th className="right">Date</th>
+                <th>Item</th>
+                <th className="right">Change</th>
+                <th>Reason</th>
+                <th>Reference</th>
               </tr>
             </thead>
             <tbody>
               {movements.length === 0 ? (
-                <tr><td colSpan={5} className="py-4 text-slate-500">No stock movements yet.</td></tr>
+                <tr><td colSpan={5} className="text-muted-foreground">No stock movements yet.</td></tr>
               ) : movements.map((movement) => {
                 const item = movement.material
                   ? `${movement.material.name} (${movement.material.unit})`
                   : `${movement.product?.name ?? "Unknown"} (PIECE)`;
                 return (
-                  <tr key={movement.id} className="border-b border-slate-100">
-                    <td className="py-2 pr-4">{formatDateOnly(movement.date)}</td>
-                    <td className="py-2 pr-4">{item}</td>
-                    <td className="py-2 pr-4 font-mono">{movement.change.toString()}</td>
-                    <td className="py-2 pr-4">{movement.reason}</td>
-                    <td className="py-2 pr-4 text-xs text-slate-500">{movement.refType}</td>
+                  <tr key={movement.id} className="border-b border-border">
+                    <td className="right text-[0.75rem]">{formatDateOnly(movement.date)}</td>
+                    <td>{item}</td>
+                    <td className="right font-mono">{movement.change.toString()}</td>
+                    <td>{movement.reason}</td>
+                    <td className="text-[0.75rem] text-muted-foreground">{movement.refType}</td>
                   </tr>
                 );
               })}

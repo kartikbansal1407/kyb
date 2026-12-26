@@ -3,6 +3,10 @@ import { prisma } from "@/lib/db";
 import { requireSession } from "@/lib/session";
 import { formatDateOnly } from "@/lib/dates";
 import { BatchRowAction } from "./row-action";
+import { Card, CardHead } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { SectionHead } from "@/components/ui/section";
 
 export const dynamic = "force-dynamic";
 
@@ -23,56 +27,46 @@ export default async function ProductionPage({
   });
 
   return (
-    <main className="mx-auto max-w-6xl p-6">
-      <div className="flex items-end justify-between">
-        <div>
-          <p className="text-xs font-semibold tracking-widest text-slate-500">PRODUCTION</p>
-          <h1 className="mt-1 text-2xl font-bold">Production batches</h1>
-        </div>
-        <Link href="/production/new" className="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white">
-          New batch
-        </Link>
-      </div>
+    <main className="page">
+      <SectionHead title="Production batches" desc={showDeleted ? "Deleted batches." : "All active production batches."}>
+        <Link href="/production/new" className="rounded-lg border border-primary bg-primary text-white px-4 py-2 text-sm font-medium">New batch</Link>
+      </SectionHead>
 
-      <section className="mt-6 rounded-lg border border-slate-200 bg-white p-5">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold">{showDeleted ? "Deleted batches" : "Recent batches"}</h2>
-          <form method="get" action="/production" className="flex items-end gap-2">
-            <select name="status" defaultValue={showDeleted ? "deleted" : "active"} className="rounded border border-slate-300 px-2 py-1 text-sm">
-              <option value="active">Active</option>
-              <option value="deleted">Deleted</option>
-            </select>
-            <button type="submit" className="rounded border border-slate-300 px-3 py-1 text-sm">Show</button>
-          </form>
-        </div>
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 text-slate-600">
+      <Card>
+        <CardHead title={showDeleted ? "Deleted batches" : "Recent batches"} />
+        <form method="get" action="/production" className="flex items-end gap-2 mb-4">
+          <select name="status" defaultValue={showDeleted ? "deleted" : "active"} className="rounded-lg border border-input-border bg-white text-sm px-2 py-2 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+            <option value="active">Active</option>
+            <option value="deleted">Deleted</option>
+          </select>
+          <Button variant="secondary" type="submit" size="sm">Show</Button>
+        </form>
+        <div className="table-wrap">
+          <table className="data">
+            <thead>
               <tr>
-                <th className="py-2 pr-4">Date</th>
-                <th className="py-2 pr-4">Product</th>
-                <th className="py-2 pr-4">Worker</th>
-                <th className="py-2 pr-4 text-right">Pieces made</th>
-                <th className="py-2 pr-4 text-right">Materials</th>
-                <th className="py-2">Action</th>
+                <th className="right">Date</th>
+                <th>Product</th>
+                <th>Worker</th>
+                <th className="right">Pieces made</th>
+                <th className="right">Materials</th>
+                <th>Action</th>
               </tr>
             </thead>
             <tbody>
               {batches.length === 0 ? (
-                <tr><td colSpan={6} className="py-4 text-slate-500">No batches found.</td></tr>
+                <tr><td colSpan={6} className="text-muted-foreground">No batches found.</td></tr>
               ) : batches.map((batch) => (
-                <tr key={batch.id} className="border-b border-slate-100">
-                  <td className="py-2 pr-4">{formatDateOnly(batch.date)}</td>
-                  <td className="py-2 pr-4">{batch.product.name} — {batch.product.color}</td>
-                  <td className="py-2 pr-4">{batch.worker.name}</td>
-                  <td className="py-2 pr-4 text-right font-mono">{batch.qtyMade.toString()}</td>
-                  <td className="py-2 pr-4 text-right">{batch.materials.length}</td>
-                  <td className="py-2">
+                <tr key={batch.id} className="border-b border-border">
+                  <td className="right text-[0.75rem]">{formatDateOnly(batch.date)}</td>
+                  <td>{batch.product.name} — {batch.product.color}</td>
+                  <td>{batch.worker.name}</td>
+                  <td className="right font-mono">{batch.qtyMade.toString()}</td>
+                  <td className="right">{batch.materials.length}</td>
+                  <td>
                     <div className="flex items-center gap-2">
                       {!batch.deletedAt && (
-                        <Link href={`/production/${batch.id}`} className="rounded border border-slate-300 px-3 py-1 text-xs font-medium">
-                          Edit
-                        </Link>
+                        <Link href={`/production/${batch.id}`} className="rounded-lg border border-input-border px-3 py-1 text-xs font-medium">Edit</Link>
                       )}
                       <BatchRowAction id={batch.id} deleted={Boolean(batch.deletedAt)} />
                     </div>
@@ -82,7 +76,7 @@ export default async function ProductionPage({
             </tbody>
           </table>
         </div>
-      </section>
+      </Card>
     </main>
   );
 }

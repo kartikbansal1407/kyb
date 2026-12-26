@@ -5,7 +5,10 @@ import { requireSession } from "@/lib/session";
 import { currentStock } from "@/lib/stock";
 import { formatDateOnly, labourPeriodFor, monthRangeFor, todayDateOnly } from "@/lib/dates";
 import { partyDue } from "@/lib/dashboard-logic";
-import { Card, CardHead } from "@/components/ui/card";
+import { Card, CardHead, StatCard } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { SectionHead } from "@/components/ui/section";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +21,7 @@ function decimalOf(value: unknown): Decimal {
 }
 
 function dueColor(value: Decimal) {
-  return value.isNegative() ? "text-red-700" : "text-green-700";
+  return value.isNegative() ? "text-danger" : "text-success";
 }
 
 export default async function DashboardPage() {
@@ -208,106 +211,93 @@ export default async function DashboardPage() {
 
   return (
     <main className="page">
-      <div className="section-head">
-        <div>
-          <p className="small">OVERVIEW</p>
-          <h1>Dashboard</h1>
-        </div>
-        <Link href="/sales/new" className="rounded border border-blue-900 bg-blue-900 text-white px-4 py-2 text-sm font-medium">+ New sale</Link>
-      </div>
+      <SectionHead title="Overview" desc={`Key metrics for ${monthLabel}`}>
+        <Link href="/sales/new" className="rounded-lg border border-primary bg-primary text-white px-4 py-2 text-sm font-medium">+ New sale</Link>
+      </SectionHead>
 
-      <section className="grid gap-3 sm:grid-cols-4">
-        <div className="card">
-          <p className="small">Sales — {monthLabel}</p>
-          <p className="mt-1">₹{money(monthSales)}</p>
-          <dl className="mt-2 grid gap-1">
-            <div className="flex justify-between"><dt className="small">GST</dt><dd className="font-mono small">₹{money(monthSalesGstValue)}</dd></div>
-            <div className="flex justify-between"><dt className="small">Non-GST</dt><dd className="font-mono small">₹{money(monthSalesNonGstValue)}</dd></div>
-          </dl>
-        </div>
-        <div className="card">
-          <p className="small">Customers owe you</p>
-          <p className={`mt-1 ${dueColor(customerTotal)}`}>₹{money(customerTotal)}</p>
-        </div>
-        <div className="card">
-          <p className="small">You owe suppliers</p>
-          <p className={`mt-1 ${dueColor(supplierTotal)}`}>₹{money(supplierTotal)}</p>
-        </div>
-        <div className="card">
-          <p className="small">Labour due now</p>
-          <p className={`mt-1 ${dueColor(labourDue)}`}>₹{money(labourDue)}</p>
-          <p className="mt-1 small">{formatDateOnly(period.start)} to {formatDateOnly(period.end)}</p>
-        </div>
+      <section className="grid gap-4 sm:grid-cols-4">
+        <StatCard label="Sales this month" value={`₹${money(monthSales)}`}>
+          <>
+            <div className="flex justify-between text-[0.75rem] font-semibold">
+              <span className="text-success">GST ₹{money(monthSalesGstValue)}</span>
+              <span className="text-muted-foreground">Non-GST ₹{money(monthSalesNonGstValue)}</span>
+            </div>
+          </>
+        </StatCard>
+        <StatCard label="Customers owe you" value={`₹${money(customerTotal)}`}>
+          <span className={`font-semibold ${dueColor(customerTotal)}`}>
+            {customerTotal.isNegative() ? "Credit balance" : "Outstanding"}
+          </span>
+        </StatCard>
+        <StatCard label="You owe suppliers" value={`₹${money(supplierTotal)}`}>
+          <span className={`font-semibold ${dueColor(supplierTotal)}`}>
+            {supplierTotal.isNegative() ? "Credit balance" : "Outstanding"}
+          </span>
+        </StatCard>
+        <StatCard label="Labour due now" value={`₹${money(labourDue)}`}>
+          <span className="text-[0.75rem] font-semibold text-muted-foreground">
+            {formatDateOnly(period.start)} to {formatDateOnly(period.end)}
+          </span>
+        </StatCard>
       </section>
 
-      <section className="section">
-        <div className="grid gap-3 lg:grid-cols-2">
-          <div className="card">
-            <div className="flex items-center justify-between mb-2">
-              <h2 className="section-title">Products in stock</h2>
-              {productRows.length === 0 ? (
-                <p className="small text-slate-600">No products yet.</p>
-              ) : null}
-            </div>
-            <div className="table-wrap">
-              <table className="data">
-                <thead>
-                  <tr>
-                    <th>Product</th>
-                    <th className="right">Pieces</th>
+      <section className="grid gap-4 lg:grid-cols-2">
+        <Card className="elevated">
+          <CardHead title="Products in stock" desc={productRows.length === 0 ? "No active products yet." : undefined} />
+          <div className="table-wrap">
+            <table className="data">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th className="right">Pieces</th>
+                </tr>
+              </thead>
+              <tbody>
+                {productRows.length === 0 ? (
+                  <tr><td colSpan={2} className="text-muted-foreground">No active products.</td></tr>
+                ) : productRows.map(({ product, quantity }) => (
+                  <tr key={product.id}>
+                    <td>
+                      <Link href={`/products/${product.id}`} className="hover:underline">{product.name}</Link>
+                    </td>
+                    <td className={`num ${quantity.isZero() ? "text-danger" : ""}`}>{quantity.toString()}</td>
                   </tr>
-                </thead>
-                <tbody>
-                  {productRows.length === 0 ? (
-                    <tr><td colSpan={2} className="text-slate-600">No active products.</td></tr>
-                  ) : productRows.map(({ product, quantity }) => (
-                    <tr key={product.id}>
-                      <td>
-                        <Link href={`/products/${product.id}`} className="hover:underline">{product.name}</Link>
-                      </td>
-                      <td className={`num ${quantity.isZero() ? "red" : ""}`}>{quantity.toString()}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+            </table>
           </div>
-          <div className="card">
-            <div className="flex items-center justify-between mb-2">
-              <h2 className="section-title">Raw materials in stock</h2>
-              {materialRows.length === 0 ? (
-                <p className="small text-slate-600">No materials yet.</p>
-              ) : null}
-            </div>
-            <div className="table-wrap">
-              <table className="data">
-                <thead>
-                  <tr>
-                    <th>Material</th>
-                    <th className="right">In stock</th>
-                    <th>Unit</th>
+        </Card>
+
+        <Card className="elevated">
+          <CardHead title="Raw materials in stock" desc={materialRows.length === 0 ? "No active materials yet." : undefined} />
+          <div className="table-wrap">
+            <table className="data">
+              <thead>
+                <tr>
+                  <th>Material</th>
+                  <th className="right">In stock</th>
+                  <th>Unit</th>
+                </tr>
+              </thead>
+              <tbody>
+                {materialRows.length === 0 ? (
+                  <tr><td colSpan={3} className="text-muted-foreground">No active materials.</td></tr>
+                ) : materialRows.map(({ material, quantity }) => (
+                  <tr key={material.id}>
+                    <td>{material.name}</td>
+                    <td className={`num ${quantity.isZero() ? "text-danger" : ""}`}>{quantity.toString()}</td>
+                    <td>{material.unit}</td>
                   </tr>
-                </thead>
-                <tbody>
-                  {materialRows.length === 0 ? (
-                    <tr><td colSpan={3} className="text-slate-600">No active materials.</td></tr>
-                  ) : materialRows.map(({ material, quantity }) => (
-                    <tr key={material.id}>
-                      <td>{material.name}</td>
-                      <td className={`num ${quantity.isZero() ? "red" : ""}`}>{quantity.toString()}</td>
-                      <td>{material.unit}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </div>
+        </Card>
       </section>
 
-      <section className="section">
-        <CardHead title="Purchases this month" desc={monthPurchases.length === 0 ? "No purchases this month." : undefined} />
-        {monthPurchases.length > 0 && (
+      {monthPurchases.length > 0 && (
+        <section className="section">
+          <CardHead title="Purchases this month" />
           <div className="table-wrap">
             <table className="data">
               <thead>
@@ -328,8 +318,8 @@ export default async function DashboardPage() {
               </tbody>
             </table>
           </div>
-        )}
-      </section>
+        </section>
+      )}
 
       <section className="section">
         <CardHead title="Recent entries" />
@@ -343,11 +333,11 @@ export default async function DashboardPage() {
             </thead>
             <tbody>
               {recentEntries.length === 0 ? (
-                <tr><td colSpan={2} className="text-slate-600">No entries yet.</td></tr>
+                <tr><td colSpan={2} className="text-muted-foreground">No entries yet.</td></tr>
               ) : recentEntries.map((entry) => (
                 <tr key={`${entry.label}-${entry.time.getTime()}`}>
                   <td><Link href={entry.href} className="hover:underline">{entry.label}</Link></td>
-                  <td className="num small">{formatDateOnly(entry.time)}</td>
+                  <td className="num text-[0.75rem] text-muted-foreground">{formatDateOnly(entry.time)}</td>
                 </tr>
               ))}
             </tbody>

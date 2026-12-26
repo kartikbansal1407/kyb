@@ -21,15 +21,15 @@ export function LoginForm() {
         required
         autoFocus
       />
-      <div className="flex items-end gap-2">
+      <div className="flex items-end justify-between gap-2">
         <button
           type="button"
           onClick={() => setShowPassword(!showPassword)}
-          className="text-xs font-medium text-slate-600 hover:text-blue-900 underline underline-offset-4"
+          className="text-xs font-medium text-muted-foreground hover:text-primary underline underline-offset-4"
         >
           {showPassword ? "Hide" : "Show"}
         </button>
-        <Button variant="primary" type="submit" disabled={pending}>
+        <Button variant="primary" type="submit" disabled={pending} className="w-full">
           {pending ? "Checking…" : "Log in"}
         </Button>
       </div>

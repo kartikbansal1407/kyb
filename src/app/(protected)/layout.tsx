@@ -3,7 +3,9 @@ import { logoutAction } from "@/app/actions";
 import { requireSession } from "@/lib/session";
 import { prisma } from "@/lib/db";
 import { getDataSafetyStatus } from "@/lib/backup-status";
-import { MobileMenu, DataSafetyLight } from "@/components/layout/top-bar";
+import { TopBar } from "@/components/layout/topbar";
+import { Sidebar } from "@/components/layout/sidebar";
+import { Button } from "@/components/ui/button";
 
 const MAIN_MENU = [
   { href: "/dashboard", label: "Dashboard" },
@@ -32,6 +34,12 @@ function safetyStatus(s: Awaited<ReturnType<typeof getDataSafetyStatus>>): "ok" 
   return "ok";
 }
 
+const STATUS_LABELS: Record<string, string> = {
+  ok: "Data safe",
+  warn: "Backup warning",
+  error: "Data unsafe",
+};
+
 export const dynamic = "force-dynamic";
 
 export default async function ProtectedLayout({
@@ -47,50 +55,19 @@ export default async function ProtectedLayout({
 
   return (
     <>
-      <header className="print-hidden fixed top-0 left-0 right-0 z-40 border-b border-slate-200 bg-white px-6 py-3">
-        <div className="flex items-center gap-4 max-w-[1280px] mx-auto px-4">
-          <div className="flex items-center gap-2 shrink-0">
-            <Link className="font-bold tracking-wide text-blue-900" href="/dashboard">
-              KYB
-            </Link>
-            <span className="text-sm font-medium text-slate-700">{businessName}</span>
-          </div>
-          <nav className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto text-sm text-slate-700" id="main-menu">
-            {MAIN_MENU.map((item) => (
-              <Link key={item.href} href={item.href} className="whitespace-nowrap rounded border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-50">
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-          <div className="flex items-center gap-2 shrink-0">
-            <DataSafetyLight status={status} />
-            <details className="relative shrink-0">
-              <summary className="inline-flex items-center gap-2 cursor-pointer list-none rounded border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-50" role="button">
-                <span className="sr-only">Account</span>
-                Account
-              </summary>
-              <div className="absolute right-0 z-50 mt-2 grid w-48 gap-1 rounded border border-slate-200 bg-white p-1.5 text-sm shadow-lg">
-                {ACCOUNT_MENU.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className="rounded px-3 py-1.5 hover:bg-slate-50 block"
-                    onClick={() => (document.querySelector("details[open]") as HTMLDetailsElement | null)?.removeAttribute("open")}
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-                <form action={logoutAction} className="border-t border-slate-200 pt-1.5 mt-1">
-                  <button type="submit" className="w-full rounded px-3 py-1.5 text-left hover:bg-slate-50 text-sm font-medium">
-                    Logout
-                  </button>
-                </form>
-              </div>
-            </details>
-          </div>
-        </div>
-      </header>
-      <main className="max-w-[1280px] mx-auto px-6 pt-14 pb-24">{children}</main>
+      <TopBar
+        businessName={businessName}
+        status={status}
+        statusLabel={STATUS_LABELS[status]}
+        collapsed={false}
+        setCollapsed={() => {}}
+        mobileOpen={false}
+        setMobileOpen={() => {}}
+      />
+      <Sidebar items={MAIN_MENU} />
+      <main className="pl-64 sm:pl-64 pt-20 pb-24 max-w-[1280px] mx-auto px-6 sm:px-8">
+        {children}
+      </main>
     </>
   );
 }

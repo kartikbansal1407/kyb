@@ -6,6 +6,8 @@ import { requireSession } from "@/lib/session";
 import { formatDateOnly, todayDateOnly } from "@/lib/dates";
 import { currentStock } from "@/lib/stock";
 import { BatchForm } from "../batch-form";
+import { CardHead } from "@/components/ui/card";
+import { SectionHead } from "@/components/ui/section";
 
 export const dynamic = "force-dynamic";
 
@@ -39,13 +41,13 @@ export default async function EditBatchPage({ params }: { params: Promise<{ id: 
   );
 
   return (
-    <main className="mx-auto max-w-6xl p-6">
-      <Link href="/production" className="text-sm text-slate-600 underline">Back to production</Link>
-      <h1 className="mt-3 text-2xl font-bold">Edit production batch</h1>
-      <p className="mt-1 text-sm text-slate-600">
-        Saved batch lines keep their recipe quantities and rates. Changing only pieces uses those snapshots.
-      </p>
-      <section className="mt-6 rounded-lg border border-slate-200 bg-white p-5">
+    <main className="page">
+      <SectionHead title="Edit production batch" desc="Saved batch lines keep their recipe quantities and rates. Changing only pieces uses those snapshots.">
+        <Link href="/production" className="text-sm text-muted-foreground underline hover:text-primary">Back to production</Link>
+      </SectionHead>
+
+      <section className="section">
+        <CardHead title="Edit batch" />
         <BatchForm
           products={allProducts.map((product) => ({
             id: product.id,

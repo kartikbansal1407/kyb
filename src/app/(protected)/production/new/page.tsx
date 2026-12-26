@@ -1,10 +1,12 @@
 import Decimal from "decimal.js";
+import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { requireSession } from "@/lib/session";
 import { formatDateOnly, todayDateOnly } from "@/lib/dates";
 import { currentStock } from "@/lib/stock";
 import { BatchForm } from "../batch-form";
-import { Card, CardHead } from "@/components/ui/card";
+import { CardHead } from "@/components/ui/card";
+import { SectionHead } from "@/components/ui/section";
 
 export const dynamic = "force-dynamic";
 
@@ -33,15 +35,12 @@ export default async function NewBatchPage() {
 
   return (
     <main className="page">
-      <div className="section-head">
-        <div>
-          <p className="small">PRODUCTION</p>
-          <h1>New production batch</h1>
-        </div>
-      </div>
+      <SectionHead title="New production batch" desc="Producing finished pieces consumes raw materials from stock.">
+        <Link href="/production" className="text-sm text-muted-foreground underline hover:text-primary">Back to production</Link>
+      </SectionHead>
 
       <section className="section">
-        <CardHead title="New batch" desc="Producing finished pieces consumes raw materials from stock." />
+        <CardHead title="New batch" />
         <BatchForm
           products={products.map((product) => ({
             id: product.id,

@@ -5,6 +5,8 @@ import { requireSession } from "@/lib/session";
 import { formatDateOnly, todayDateOnly } from "@/lib/dates";
 import { PartyForm } from "../party-form";
 import { PartyActiveToggle } from "../active-toggle";
+import { CardHead } from "@/components/ui/card";
+import { SectionHead } from "@/components/ui/section";
 
 export const dynamic = "force-dynamic";
 
@@ -18,16 +20,13 @@ export default async function EditPartyPage({ params }: { params: Promise<{ id: 
   if (!party) notFound();
 
   return (
-    <main className="mx-auto max-w-5xl p-6">
-      <Link href="/parties" className="text-sm text-slate-600 underline">Back to parties</Link>
-      <h1 className="mt-3 text-2xl font-bold">{party.name}</h1>
-      <p className="mt-1 text-sm text-slate-600">
-        {party.type === "CUSTOMER" ? "Customer" : "Supplier"} · {party.isActive ? "Active" : "Archived"}
-      </p>
+    <main className="page">
+      <SectionHead title={party.name} desc={`${party.type === "CUSTOMER" ? "Customer" : "Supplier"} · ${party.isActive ? "Active" : "Archived"}`}>
+        <Link href="/parties" className="text-sm text-muted-foreground underline hover:text-primary">Back to parties</Link>
+      </SectionHead>
 
-      <section className="mt-6 rounded-lg border border-slate-200 bg-white p-5">
-        <h2 className="text-base font-semibold">Edit party</h2>
-        <p className="mb-3 mt-1 text-sm text-slate-600">The party type cannot be changed after it is created.</p>
+      <section className="section">
+        <CardHead title="Edit party" desc="The party type cannot be changed after it is created." />
         <PartyForm
           today={formatDateOnly(todayDateOnly())}
           party={{
@@ -46,11 +45,8 @@ export default async function EditPartyPage({ params }: { params: Promise<{ id: 
         />
       </section>
 
-      <section className="mt-6 rounded-lg border border-slate-200 bg-white p-5">
-        <h2 className="text-base font-semibold">{party.isActive ? "Archive" : "Reactivate"}</h2>
-        <p className="mb-3 mt-1 text-sm text-slate-600">
-          Archived parties are hidden from pickers on new entries but stay in history and reports.
-        </p>
+      <section className="section">
+        <CardHead title={party.isActive ? "Archive" : "Reactivate"} desc="Archived parties are hidden from pickers on new entries but stay in history and reports." />
         <PartyActiveToggle id={party.id} isActive={party.isActive} />
       </section>
     </main>

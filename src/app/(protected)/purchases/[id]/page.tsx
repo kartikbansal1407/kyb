@@ -1,9 +1,11 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireSession } from "@/lib/session";
 import { formatDateOnly, todayDateOnly } from "@/lib/dates";
 import { PurchaseForm } from "../purchase-form";
 import { Card, CardHead } from "@/components/ui/card";
+import { SectionHead } from "@/components/ui/section";
 
 export const dynamic = "force-dynamic";
 
@@ -49,13 +51,10 @@ export default async function EditPurchasePage({
 
   return (
     <main className="page">
-      <div className="section-head">
-        <div>
-          <p className="small">PURCHASES</p>
-          <h1>Edit purchase</h1>
-        </div>
-      </div>
-      <p className="mt-1 small text-slate-600">The supplier, bill number and items can be changed; stock is re-calculated on save.</p>
+      <SectionHead title="Edit purchase" desc="The supplier, bill number and items can be changed; stock is re-calculated on save.">
+        <Link href="/purchases" className="text-sm text-muted-foreground underline hover:text-primary">Back to purchases</Link>
+      </SectionHead>
+
       <section className="section">
         <CardHead title="Edit purchase" />
         <PurchaseForm

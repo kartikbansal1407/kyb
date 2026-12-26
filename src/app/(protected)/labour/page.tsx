@@ -8,6 +8,8 @@ import { PayForm } from "./pay-form";
 import { LabourRowAction } from "./row-action";
 import { Card, CardHead } from "@/components/ui/card";
 import { Input, Select } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { SectionHead } from "@/components/ui/section";
 
 export const dynamic = "force-dynamic";
 
@@ -43,14 +45,11 @@ export default async function LabourPage({
   if (!selectedWorker) {
     return (
       <main className="page">
-        <div className="section-head">
-          <div>
-            <p className="small">LABOUR</p>
-            <h1>Labour payments</h1>
-          </div>
-        </div>
-        <p className="mt-3 small text-slate-600">
-          Add a worker first. <Link href="/workers" className="underline hover:text-blue-900">Go to workers</Link>
+        <SectionHead title="Labour payments" desc="Manage labour payments to workers.">
+          <Link href="/workers" className="rounded-lg border border-primary bg-primary text-white px-4 py-2 text-sm font-medium">Add a worker</Link>
+        </SectionHead>
+        <p className="mt-4 text-sm text-muted-foreground">
+          No workers yet. <Link href="/workers" className="underline hover:text-primary">Go to workers</Link>
         </p>
       </main>
     );
@@ -95,12 +94,7 @@ export default async function LabourPage({
 
   return (
     <main className="page">
-      <div className="section-head">
-        <div>
-          <p className="small">LABOUR</p>
-          <h1>Labour payments</h1>
-        </div>
-      </div>
+      <SectionHead title="Labour payments" desc="Track labour earned and paid per worker per period." />
 
       <section className="section">
         <CardHead title="Select worker and period" />
@@ -110,7 +104,7 @@ export default async function LabourPage({
               <option key={worker.id} value={worker.id}>{worker.name}{worker.isActive ? "" : " (archived)"}</option>
             ))}
           </Select>
-          <button type="submit" className="rounded border border-blue-900 bg-blue-900 text-white px-4 py-2 text-sm font-medium">Show</button>
+          <Button variant="primary" type="submit" size="sm">Show</Button>
         </form>
       </section>
 
@@ -134,16 +128,16 @@ export default async function LabourPage({
                 const due = earned.minus(paid);
                 const isSelected = period.start.getTime() === selectedPeriod.start.getTime();
                 return (
-                  <tr key={period.start.toISOString()} className={`border-b border-slate-100 ${isSelected ? "bg-slate-50" : ""}`}>
+                  <tr key={period.start.toISOString()} className={`border-b border-border ${isSelected ? "bg-secondary" : ""}`}>
                     <td>{formatDateOnly(period.start)} to {formatDateOnly(period.end)}</td>
                     <td className="right font-mono">{earned.toFixed(2)}</td>
                     <td className="right font-mono">{paid.toFixed(2)}</td>
-                    <td className={`right font-mono ${due.isNegative() ? "red" : ""}`}>{due.toFixed(2)}</td>
+                    <td className={`right font-mono ${due.isNegative() ? "text-danger" : ""}`}>{due.toFixed(2)}</td>
                     <td>
                       {isSelected ? (
-                        <span className="text-xs font-medium text-slate-600">Selected</span>
+                        <span className="text-xs font-medium text-muted-foreground">Selected</span>
                       ) : (
-                        <Link href={`/labour?worker=${selectedWorker.id}&period=${formatDateOnly(period.start)}`} className="text-xs underline hover:text-blue-900">Select</Link>
+                        <Link href={`/labour?worker=${selectedWorker.id}&period=${formatDateOnly(period.start)}`} className="text-xs underline hover:text-primary">Select</Link>
                       )}
                     </td>
                   </tr>
@@ -156,16 +150,22 @@ export default async function LabourPage({
 
       <section className="section">
         <CardHead title={`${formatDateOnly(selectedPeriod.start)} to ${formatDateOnly(selectedPeriod.end)}`} />
-        <dl className="mt-3 grid max-w-md gap-1">
-          <div className="flex justify-between"><dt className="small">Earned</dt><dd className="font-mono">{selectedEarned.toFixed(2)}</dd></div>
-          <div className="flex justify-between"><dt className="small">Paid</dt><dd className="font-mono">{selectedPaid.toFixed(2)}</dd></div>
-          <div className="flex justify-between border-t border-slate-300 pt-1 font-semibold">
-            <dt className="small">Due</dt>
-            <dd className={`font-mono ${selectedDue.isNegative() ? "red" : ""}`}>{selectedDue.toFixed(2)}</dd>
+        <dl className="mt-3 grid max-w-md gap-2">
+          <div className="flex justify-between border-b border-border pb-1">
+            <dt className="text-xs text-muted-foreground">Earned</dt>
+            <dd className="font-mono">{selectedEarned.toFixed(2)}</dd>
+          </div>
+          <div className="flex justify-between border-b border-border pb-1">
+            <dt className="text-xs text-muted-foreground">Paid</dt>
+            <dd className="font-mono">{selectedPaid.toFixed(2)}</dd>
+          </div>
+          <div className="flex justify-between pt-1 font-semibold">
+            <dt className="text-xs text-muted-foreground">Due</dt>
+            <dd className={`font-mono ${selectedDue.isNegative() ? "text-danger" : ""}`}>{selectedDue.toFixed(2)}</dd>
           </div>
         </dl>
         {selectedDue.isNegative() && (
-          <p className="mt-2 text-sm text-red-700">This period is overpaid. The negative due stays in this period.</p>
+          <p className="mt-2 text-sm text-danger">This period is overpaid. The negative due stays in this period.</p>
         )}
         <div className="mt-4">
           <PayForm
@@ -187,7 +187,7 @@ export default async function LabourPage({
               <option value="active">Active</option>
               <option value="deleted">Deleted</option>
             </Select>
-            <button type="submit" className="rounded border border-slate-300 px-3 py-1 text-sm">Show</button>
+            <Button variant="secondary" type="submit" size="sm">Show</Button>
           </form>
         </div>
         <div className="mt-3 table-wrap">
@@ -201,9 +201,9 @@ export default async function LabourPage({
             </thead>
             <tbody>
               {paymentRows.length === 0 ? (
-                <tr><td colSpan={3} className="text-slate-600">No labour payments found.</td></tr>
+                <tr><td colSpan={3} className="text-muted-foreground">No labour payments found.</td></tr>
               ) : paymentRows.map((payment) => (
-                <tr key={payment.id} className="border-b border-slate-100">
+                <tr key={payment.id} className="border-b border-border">
                   <td>{formatDateOnly(payment.periodStart)} to {formatDateOnly(payment.periodEnd)}</td>
                   <td className="right font-mono">{payment.amount.toFixed(2)}</td>
                   <td>
