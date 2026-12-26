@@ -1,8 +1,10 @@
+import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { requireSession } from "@/lib/session";
 import { formatDateOnly, todayDateOnly } from "@/lib/dates";
 import { PurchaseForm } from "../purchase-form";
 import { Card, CardHead } from "@/components/ui/card";
+import { SectionHead } from "@/components/ui/section";
 
 export const dynamic = "force-dynamic";
 
@@ -24,15 +26,12 @@ export default async function NewPurchasePage() {
 
   return (
     <main className="page">
-      <div className="section-head">
-        <div>
-          <p className="small">PURCHASES</p>
-          <h1>New purchase</h1>
-        </div>
-      </div>
+      <SectionHead title="New purchase" desc="Enter the supplier, bill number, items and GST. The grand total updates live.">
+        <Link href="/purchases" className="text-sm text-muted-foreground underline hover:text-primary">Back to purchases</Link>
+      </SectionHead>
 
       <section className="section">
-        <CardHead title="New purchase" desc="Enter the supplier, bill number, items and GST. The grand total updates live." />
+        <CardHead title="New purchase" />
         <PurchaseForm
           suppliers={suppliers}
           materials={materials}

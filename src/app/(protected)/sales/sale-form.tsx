@@ -217,13 +217,13 @@ export function SaleForm({
       <input type="hidden" name="payload" value={JSON.stringify(payload)} />
 
       {pendingDraft && (
-        <div className="rounded border border-amber-200 bg-amber-50 p-4">
-          <p className="font-medium text-amber-800">An unsaved draft was found.</p>
+        <div className="rounded-lg border border-warning/20 bg-warning/5 p-4">
+          <p className="font-medium text-warning-dark">An unsaved draft was found.</p>
           <div className="mt-3 flex gap-2">
-            <Button variant="danger" onClick={restore}>
+            <Button variant="danger" onClick={restore} size="sm">
               Restore unsaved draft
             </Button>
-            <Button variant="ghost" onClick={discard}>
+            <Button variant="ghost" onClick={discard} size="sm">
               Discard
             </Button>
           </div>
@@ -241,7 +241,7 @@ export function SaleForm({
         <Input label="Place of supply (state)" name="place" value={placeOfSupplyState} onChange={(event) => setPlaceOfSupplyState(event.target.value)} required maxLength={100} />
       </div>
 
-      <div className="flex flex-wrap items-end gap-3 pb-2 small">
+      <div className="flex flex-wrap items-end gap-3 pb-2 text-xs text-muted-foreground">
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={isGst} onChange={(event) => setIsGst(event.target.checked)} />
           GST bill
@@ -277,7 +277,7 @@ export function SaleForm({
               const qty = new Decimal(item.qty.trim() || "0");
               const short = qty.gt(available);
               return (
-                <tr key={item.key} className="border-b border-slate-100">
+                <tr key={item.key} className="border-b border-border">
                   <td>
                     <Select
                       value={item.productId}
@@ -334,10 +334,10 @@ export function SaleForm({
                   <td className="right font-mono">{line ? fmt(line.lineTotal) : "—"}</td>
                   <td className="right font-mono">
                     {product ? available.toString() : "—"}
-                    {short && <span className="ml-1 small text-red-700 font-medium">short</span>}
+                    {short && <span className="ml-1 text-xs font-medium text-danger">short</span>}
                   </td>
                   <td>
-                    <Button variant="ghost" onClick={() => removeLine(item.key)} disabled={items.length <= 1}>
+                    <Button variant="ghost" onClick={() => removeLine(item.key)} disabled={items.length <= 1} size="sm">
                       Remove
                     </Button>
                   </td>
@@ -352,38 +352,38 @@ export function SaleForm({
         <Button variant="primary" type="button" onClick={addLine}>
           + Add item
         </Button>
-        <span className="small text-slate-600">Shortcut: Ctrl+Enter adds a row. Enter saves.</span>
+        <span className="text-xs text-muted-foreground">Shortcut: Ctrl+Enter adds a row. Enter saves.</span>
       </div>
 
-      <Card padded>
+      <Card>
         <CardHead title="Live summary" />
         <div className="grid gap-1">
-          <div className="flex justify-between"><span className="small">Taxable value</span><span className="font-mono">{fmt(totals.taxableValue)}</span></div>
+          <div className="flex justify-between"><span className="text-xs text-muted-foreground">Taxable value</span><span className="font-mono">{fmt(totals.taxableValue)}</span></div>
           {isGst && intraState && (
             <>
-              <div className="flex justify-between"><span className="small">CGST</span><span className="font-mono">{fmt(totals.cgst)}</span></div>
-              <div className="flex justify-between"><span className="small">SGST</span><span className="font-mono">{fmt(totals.sgst)}</span></div>
+              <div className="flex justify-between"><span className="text-xs text-muted-foreground">CGST</span><span className="font-mono">{fmt(totals.cgst)}</span></div>
+              <div className="flex justify-between"><span className="text-xs text-muted-foreground">SGST</span><span className="font-mono">{fmt(totals.sgst)}</span></div>
             </>
           )}
           {isGst && !intraState && (
-            <div className="flex justify-between"><span className="small">IGST</span><span className="font-mono">{fmt(totals.igst)}</span></div>
+            <div className="flex justify-between"><span className="text-xs text-muted-foreground">IGST</span><span className="font-mono">{fmt(totals.igst)}</span></div>
           )}
-          <div className="flex justify-between"><span className="small">Round off (automatic)</span><span className="font-mono">{fmt(roundOff)}</span></div>
-          <div className="flex justify-between border-t border-slate-300 pt-1 font-semibold">
+          <div className="flex justify-between"><span className="text-xs text-muted-foreground">Round off (automatic)</span><span className="font-mono">{fmt(roundOff)}</span></div>
+          <div className="flex justify-between border-t border-border pt-1 font-semibold">
             <span>Grand total</span>
             <span className="font-mono">{fmt(grandTotal)}</span>
           </div>
         </div>
       </Card>
 
-      {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
+      {state.error && <p role="alert" className="text-sm text-danger">{state.error}</p>}
       {state.success && (
-        <p role="status" className="mt-3 text-sm text-green-700">
-          {state.success} <Link href="/sales" className="underline hover:text-blue-900">Back to sales</Link>
+        <p role="status" className="mt-3 text-sm text-success">
+          {state.success} <Link href="/sales" className="underline hover:text-primary">Back to sales</Link>
         </p>
       )}
       <div>
-        <Button variant="primary" type="submit" disabled={pending || Boolean(state.success) || !allValid}>
+        <Button variant="primary" type="submit" disabled={pending || Boolean(state.success) || !allValid} className="w-full">
           {pending ? "Saving…" : initial ? "Save changes" : "Save sale"}
         </Button>
       </div>

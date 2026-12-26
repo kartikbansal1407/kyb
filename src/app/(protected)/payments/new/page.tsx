@@ -1,8 +1,10 @@
+import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { requireSession } from "@/lib/session";
 import { formatDateOnly, todayDateOnly } from "@/lib/dates";
 import { PaymentForm } from "../payment-form";
-import { Card, CardHead } from "@/components/ui/card";
+import { CardHead, Card } from "@/components/ui/card";
+import { SectionHead } from "@/components/ui/section";
 
 export const dynamic = "force-dynamic";
 
@@ -16,15 +18,12 @@ export default async function NewPaymentPage() {
 
   return (
     <main className="page">
-      <div className="section-head">
-        <div>
-          <p className="small">PAYMENTS</p>
-          <h1>New payment</h1>
-        </div>
-      </div>
+      <SectionHead title="New payment" desc="Record money coming in or going out for a party.">
+        <Link href="/payments" className="text-sm text-muted-foreground underline hover:text-primary">Back to payments</Link>
+      </SectionHead>
 
       <section className="section">
-        <CardHead title="New payment" desc="Record money coming in or going out for a party." />
+        <CardHead title="New payment" />
         <PaymentForm parties={parties} today={formatDateOnly(todayDateOnly())} />
       </section>
     </main>

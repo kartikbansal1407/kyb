@@ -1,9 +1,11 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireSession } from "@/lib/session";
 import { formatDateOnly, todayDateOnly } from "@/lib/dates";
 import { PaymentForm } from "../payment-form";
-import { Card, CardHead } from "@/components/ui/card";
+import { CardHead, Card } from "@/components/ui/card";
+import { SectionHead } from "@/components/ui/section";
 
 export const dynamic = "force-dynamic";
 
@@ -20,14 +22,11 @@ export default async function EditPaymentPage({ params }: { params: Promise<{ id
 
   return (
     <main className="page">
-      <div className="section-head">
-        <div>
-          <p className="small">PAYMENTS</p>
-          <h1>Edit payment</h1>
-        </div>
-      </div>
-      <p className="mt-1 small text-slate-600">Change the amount, date or bucket as needed.</p>
-      <section className="section">
+      <SectionHead title="Edit payment" desc="Change the amount, date or bucket as needed.">
+        <Link href="/payments" className="text-sm text-muted-foreground underline hover:text-primary">Back to payments</Link>
+      </SectionHead>
+
+      <Card>
         <CardHead title="Edit payment" />
         <PaymentForm
           parties={parties}
@@ -43,7 +42,7 @@ export default async function EditPaymentPage({ params }: { params: Promise<{ id
             note: payment.note ?? ""
           }}
         />
-      </section>
+      </Card>
     </main>
   );
 }

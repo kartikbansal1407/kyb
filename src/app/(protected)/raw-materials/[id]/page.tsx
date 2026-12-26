@@ -4,6 +4,8 @@ import { prisma } from "@/lib/db";
 import { requireSession } from "@/lib/session";
 import { MaterialForm } from "../material-form";
 import { MaterialActiveToggle } from "../active-toggle";
+import { CardHead } from "@/components/ui/card";
+import { SectionHead } from "@/components/ui/section";
 
 export const dynamic = "force-dynamic";
 
@@ -17,18 +19,13 @@ export default async function EditRawMaterialPage({ params }: { params: Promise<
   if (!material) notFound();
 
   return (
-    <main className="mx-auto max-w-5xl p-6">
-      <Link href="/raw-materials" className="text-sm text-slate-600 underline">Back to raw materials</Link>
-      <h1 className="mt-3 text-2xl font-bold">{material.name}</h1>
-      <p className="mt-1 text-sm text-slate-600">
-        {material.isActive ? "Active" : "Archived"}
-      </p>
+    <main className="page">
+      <SectionHead title={material.name} desc={`${material.isActive ? "Active" : "Archived"} · Unit: ${material.unit}`}>
+        <Link href="/raw-materials" className="text-sm text-muted-foreground underline hover:text-primary">Back to raw materials</Link>
+      </SectionHead>
 
-      <section className="mt-6 rounded-lg border border-slate-200 bg-white p-5">
-        <h2 className="text-base font-semibold">Edit raw material</h2>
-        <p className="mb-3 mt-1 text-sm text-slate-600">
-          The unit cannot be changed once the material has any stock movement.
-        </p>
+      <section className="section">
+        <CardHead title="Edit raw material" desc="The unit cannot be changed once the material has any stock movement." />
         <MaterialForm
           material={{
             id: material.id,
@@ -39,11 +36,8 @@ export default async function EditRawMaterialPage({ params }: { params: Promise<
         />
       </section>
 
-      <section className="mt-6 rounded-lg border border-slate-200 bg-white p-5">
-        <h2 className="text-base font-semibold">{material.isActive ? "Archive" : "Reactivate"}</h2>
-        <p className="mb-3 mt-1 text-sm text-slate-600">
-          Archived materials are hidden from pickers on new entries but stay in history and reports.
-        </p>
+      <section className="section">
+        <CardHead title={material.isActive ? "Archive" : "Reactivate"} desc="Archived materials are hidden from pickers on new entries but stay in history and reports." />
         <MaterialActiveToggle id={material.id} isActive={material.isActive} />
       </section>
     </main>

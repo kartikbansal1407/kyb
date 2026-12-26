@@ -2,6 +2,8 @@ import Link from "next/link";
 import Decimal from "decimal.js";
 import { loadCostingOverview } from "@/lib/costing";
 import { CardHead } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { SectionHead } from "@/components/ui/section";
 
 export const dynamic = "force-dynamic";
 
@@ -14,13 +16,7 @@ export default async function CostingPage() {
 
   return (
     <main className="page">
-      <div className="section-head">
-        <div>
-          <p className="small">COSTING</p>
-          <h1>Product cost</h1>
-          <p className="mt-1 small text-slate-600">Private costing area. Costs and margins stay here.</p>
-        </div>
-      </div>
+      <SectionHead title="Product cost" desc="Private costing area. Costs and margins stay here." />
 
       <section className="section">
         <CardHead title="Active products" desc={rows.length === 0 ? "No active products yet." : undefined} />
@@ -41,38 +37,36 @@ export default async function CostingPage() {
             </thead>
             <tbody>
               {rows.length === 0 ? (
-                <tr><td colSpan={9} className="text-slate-600">No active products.</td></tr>
+                <tr><td colSpan={9} className="text-muted-foreground">No active products.</td></tr>
               ) : rows.map(({ product, live }) => {
                 const costed = product.recipe.length > 0;
                 return (
-                  <tr key={product.id} className="border-b border-slate-100">
+                  <tr key={product.id} className="border-b border-border">
                     <td>
                       <Link href={`/costing/products/${product.id}`} className="hover:underline font-medium">
                         {product.name} — {product.color}
                       </Link>
-                      <div className="small">{product.recipe.length} material lines · {product.miscCosts.length} misc</div>
+                      <div className="text-[0.75rem] text-muted-foreground">{product.recipe.length} material lines · {product.miscCosts.length} misc</div>
                     </td>
                     <td className="right font-mono">{costed ? money(live.rawMaterial) : "—"}</td>
                     <td className="right font-mono">{costed ? money(live.labour) : "—"}</td>
                     <td className="right font-mono">{costed ? money(live.miscellaneous) : "—"}</td>
                     <td className="right font-mono font-semibold">{costed ? money(live.costPerPiece) : "—"}</td>
                     <td className="right font-mono">{money(new Decimal(product.sellingPrice.toString()))}</td>
-                    <td className={`right font-mono ${costed && live.margin.isNegative() ? "red" : ""}`}>
-                      {costed ? <>{money(live.margin)} <span className="text-xs">({live.marginPercent.toFixed(2)}%)</span></> : "—"}
+                    <td className={`right font-mono ${costed && live.margin.isNegative() ? "text-danger" : ""}`}>
+                      {costed ? <>{money(live.margin)} <span className="text-[0.75rem]">({live.marginPercent.toFixed(2)}%)</span></> : "—"}
                     </td>
                     <td className="text-xs">
                       {!costed ? (
-                        <span className="font-medium text-amber-700">Not costed yet</span>
+                        <span className="font-medium text-warning">Not costed yet</span>
                       ) : live.missingRateMaterials.length > 0 ? (
-                        <span className="text-amber-700">No rate: {live.missingRateMaterials.join(", ")}</span>
+                        <span className="text-warning">No rate: {live.missingRateMaterials.join(", ")}</span>
                       ) : (
-                        <span className="text-green-700">Rates ready</span>
+                        <span className="text-success">Rates ready</span>
                       )}
                     </td>
                     <td>
-                      <Link href={`/costing/products/${product.id}/edit`} className="text-xs border border-slate-300 rounded px-3 py-1 hover:bg-slate-50">
-                        Add / edit costing
-                      </Link>
+                      <Link href={`/costing/products/${product.id}/edit`} className="text-xs border border-border rounded px-3 py-1 hover:bg-secondary">Add / edit costing</Link>
                     </td>
                   </tr>
                 );

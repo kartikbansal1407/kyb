@@ -4,6 +4,8 @@ import { prisma } from "@/lib/db";
 import { requireSession } from "@/lib/session";
 import { WorkerForm } from "../worker-form";
 import { WorkerActiveToggle } from "../active-toggle";
+import { CardHead } from "@/components/ui/card";
+import { SectionHead } from "@/components/ui/section";
 
 export const dynamic = "force-dynamic";
 
@@ -17,23 +19,20 @@ export default async function EditWorkerPage({ params }: { params: Promise<{ id:
   if (!worker) notFound();
 
   return (
-    <main className="mx-auto max-w-5xl p-6">
-      <Link href="/workers" className="text-sm text-slate-600 underline">Back to workers</Link>
-      <h1 className="mt-3 text-2xl font-bold">{worker.name}</h1>
-      <p className="mt-1 text-sm text-slate-600">{worker.isActive ? "Active" : "Archived"}</p>
+    <main className="page">
+      <SectionHead title={worker.name} desc={`${worker.isActive ? "Active" : "Archived"}`}>
+        <Link href="/workers" className="text-sm text-muted-foreground underline hover:text-primary">Back to workers</Link>
+      </SectionHead>
 
-      <section className="mt-6 rounded-lg border border-slate-200 bg-white p-5">
-        <h2 className="text-base font-semibold">Edit worker</h2>
+      <section className="section">
+        <CardHead title="Edit worker" />
         <div className="mt-3">
           <WorkerForm worker={{ id: worker.id, name: worker.name }} />
         </div>
       </section>
 
-      <section className="mt-6 rounded-lg border border-slate-200 bg-white p-5">
-        <h2 className="text-base font-semibold">{worker.isActive ? "Archive" : "Reactivate"}</h2>
-        <p className="mb-3 mt-1 text-sm text-slate-600">
-          Archived workers are hidden from pickers on new batches but stay in history and labour reports.
-        </p>
+      <section className="section">
+        <CardHead title={worker.isActive ? "Archive" : "Reactivate"} desc="Archived workers are hidden from pickers on new batches but stay in history and labour reports." />
         <WorkerActiveToggle id={worker.id} isActive={worker.isActive} />
       </section>
     </main>

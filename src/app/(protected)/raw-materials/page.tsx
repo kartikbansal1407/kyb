@@ -7,6 +7,9 @@ import { MaterialForm } from "./material-form";
 import { MaterialActiveToggle } from "./active-toggle";
 import { Card, CardHead } from "@/components/ui/card";
 import { Input, Select } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { SectionHead } from "@/components/ui/section";
 
 export const dynamic = "force-dynamic";
 
@@ -57,12 +60,9 @@ export default async function RawMaterialsPage({
 
   return (
     <main className="page">
-      <div className="section-head">
-        <div>
-          <p className="small">MASTER DATA</p>
-          <h1>Raw materials</h1>
-        </div>
-      </div>
+      <SectionHead title="Raw materials" desc="Manage your raw material inventory.">
+        <Link href="/raw-materials/new" className="rounded-lg border border-primary bg-primary text-white px-4 py-2 text-sm font-medium">+ Add material</Link>
+      </SectionHead>
 
       <section className="section">
         <CardHead title="Add a raw material" />
@@ -79,58 +79,64 @@ export default async function RawMaterialsPage({
             <option value="active">Active</option>
             <option value="archived">Archived</option>
           </Select>
-          <button type="submit" className="rounded border border-blue-900 bg-blue-900 text-white px-4 py-2 text-sm font-medium">Filter</button>
-          {query && <Link href="/raw-materials" className="px-1 py-2 text-sm text-slate-600 underline">Clear</Link>}
+          <Button variant="primary" type="submit" size="sm">Filter</Button>
+          {query && <Link href="/raw-materials" className="px-1 py-2 text-xs text-muted-foreground underline">Clear</Link>}
         </form>
 
-        <div className="table-wrap">
-          <table className="data">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Unit</th>
-                <th className="right">Default price</th>
-                <th className="right">In stock</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.length === 0 ? (
-                <tr><td colSpan={6} className="text-slate-600">No raw materials found.</td></tr>
-              ) :
-                rows.map((material) => {
-                  const quantity = stock.get(`material:${material.id}`) ?? new Decimal(0);
-                  return (
-                    <tr key={material.id} className="border-b border-slate-100">
-                      <td>
-                        <Link href={`/raw-materials/${material.id}`} className="hover:underline font-medium">{material.name}</Link>
-                      </td>
-                      <td>{material.unit}</td>
-                      <td className="right font-mono">{material.price ? material.price.toFixed(2) : "—"}</td>
-                      <td className={`right font-mono ${quantity.isZero() ? "red" : ""}`}>
-                        {quantity.toString()} {material.unit}
-                      </td>
-                      <td>{material.isActive ? <span className="green">Active</span> : <span className="red">Archived</span>}</td>
-                      <td>
-                        <div className="flex items-center gap-2">
-                          <Link href={`/raw-materials/${material.id}`} className="text-xs underline hover:text-blue-900">Edit</Link>
-                          <MaterialActiveToggle id={material.id} isActive={material.isActive} />
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              }
-            </tbody>
-          </table>
-        </div>
+        <Card>
+          <div className="table-wrap">
+            <table className="data">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Unit</th>
+                  <th className="right">Default price</th>
+                  <th className="right">In stock</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.length === 0 ? (
+                  <tr><td colSpan={6} className="text-muted-foreground">No raw materials found.</td></tr>
+                ) :
+                  rows.map((material) => {
+                    const quantity = stock.get(`material:${material.id}`) ?? new Decimal(0);
+                    return (
+                      <tr key={material.id} className="border-b border-border">
+                        <td>
+                          <Link href={`/raw-materials/${material.id}`} className="hover:underline font-medium">{material.name}</Link>
+                        </td>
+                        <td>{material.unit}</td>
+                        <td className="right font-mono">{material.price ? material.price.toFixed(2) : "—"}</td>
+                        <td className={`right font-mono ${quantity.isZero() ? "text-danger" : ""}`}>
+                          {quantity.toString()} {material.unit}
+                        </td>
+                        <td>
+                          <Badge variant={material.isActive ? "success" : "danger"}>
+                            {material.isActive ? "Active" : "Archived"}
+                          </Badge>
+                        </td>
+                        <td>
+                          <div className="flex items-center gap-2">
+                            <Link href={`/raw-materials/${material.id}`} className="text-xs underline hover:text-primary">Edit</Link>
+                            <MaterialActiveToggle id={material.id} isActive={material.isActive} />
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                }
+              </tbody>
+            </table>
+          </div>
+        </Card>
 
-        <div className="mt-3 flex items-center justify-between text-sm text-slate-600">
+        <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
           <span>Page {page} of {totalPages} ({total} total)</span>
           <div className="flex gap-2">
-            {page > 1 && <Link href={buildHref(query, status, page - 1)} className="underline">Previous</Link>}
-            {page < totalPages && <Link href={buildHref(query, status, page + 1)} className="underline">Next</Link>}
+            {page > 1 && <Link href={buildHref(query, status, page - 1)} className="underline hover:text-primary">Previous</Link>}
+            {page < totalPages && <Link href={buildHref(query, status, page + 1)} className="underline hover:text-primary">Next</Link>}
           </div>
         </div>
       </section>

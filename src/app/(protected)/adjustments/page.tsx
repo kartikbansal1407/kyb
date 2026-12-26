@@ -5,6 +5,8 @@ import { AdjustmentForm } from "./adjustment-form";
 import { AdjustmentRowAction } from "./row-action";
 import { Card, CardHead } from "@/components/ui/card";
 import { Select } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { SectionHead } from "@/components/ui/section";
 
 export const dynamic = "force-dynamic";
 
@@ -38,15 +40,10 @@ export default async function AdjustmentsPage({
 
   return (
     <main className="page">
-      <div className="section-head">
-        <div>
-          <p className="small">STOCK</p>
-          <h1>Stock adjustment</h1>
-        </div>
-      </div>
+      <SectionHead title="Stock adjustment" desc="Add or remove stock for a material or product with a reason and note." />
 
       <section className="section">
-        <CardHead title="New adjustment" desc="Add or remove stock for a material or product with a reason and note." />
+        <CardHead title="New adjustment" />
         <div className="mt-3">
           <AdjustmentForm
             materials={materials}
@@ -64,14 +61,14 @@ export default async function AdjustmentsPage({
               <option value="active">Active</option>
               <option value="deleted">Deleted</option>
             </Select>
-            <button type="submit" className="rounded border border-slate-300 px-3 py-1 text-sm">Show</button>
+            <Button variant="secondary" type="submit" size="sm">Show</Button>
           </form>
         </div>
         <div className="mt-3 table-wrap">
           <table className="data">
             <thead>
               <tr>
-                <th>Date</th>
+                <th className="right">Date</th>
                 <th>Item</th>
                 <th className="right">Change</th>
                 <th>Reason</th>
@@ -81,14 +78,14 @@ export default async function AdjustmentsPage({
             </thead>
             <tbody>
               {adjustments.length === 0 ? (
-                <tr><td colSpan={6} className="text-slate-600">No adjustments found.</td></tr>
+                <tr><td colSpan={6} className="text-muted-foreground">No adjustments found.</td></tr>
               ) : adjustments.map((adjustment) => {
                 const item = adjustment.material
                   ? `${adjustment.material.name} (${adjustment.material.unit})`
                   : adjustment.product?.name ?? "Unknown";
                 return (
-                  <tr key={adjustment.id} className="border-b border-slate-100">
-                    <td>{formatDateOnly(adjustment.date)}</td>
+                  <tr key={adjustment.id} className="border-b border-border">
+                    <td className="right text-[0.75rem]">{formatDateOnly(adjustment.date)}</td>
                     <td>{item}</td>
                     <td className="right font-mono">{adjustment.change.toString()}</td>
                     <td>{adjustment.reason}</td>

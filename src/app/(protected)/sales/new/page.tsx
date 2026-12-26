@@ -4,7 +4,10 @@ import { requireSession } from "@/lib/session";
 import { formatDateOnly, todayDateOnly } from "@/lib/dates";
 import { currentStock } from "@/lib/stock";
 import { SaleForm } from "../sale-form";
-import { Card, CardHead } from "@/components/ui/card";
+import { CardHead } from "@/components/ui/card";
+import { SectionHead } from "@/components/ui/section";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
@@ -34,15 +37,12 @@ export default async function NewSalePage() {
 
   return (
     <main className="page">
-      <div className="section-head">
-        <div>
-          <p className="small">SALES</p>
-          <h1>New sale</h1>
-        </div>
-      </div>
+      <SectionHead title="New sale" desc="Enter the customer, items and GST details. The grand total updates live.">
+        <Link href="/sales" className="text-sm text-muted-foreground underline hover:text-primary">Back to sales</Link>
+      </SectionHead>
 
       <section className="section">
-        <CardHead title="New sale" desc="Enter the customer, items and GST details. The grand total updates live." />
+        <CardHead title="New sale" />
         <SaleForm
           customers={customers}
           products={products.map((product) => ({

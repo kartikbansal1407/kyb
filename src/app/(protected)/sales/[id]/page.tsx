@@ -6,11 +6,12 @@ import { requireSession } from "@/lib/session";
 import { formatDateOnly, todayDateOnly } from "@/lib/dates";
 import { currentStock } from "@/lib/stock";
 import { SaleForm } from "../sale-form";
-import { Card, CardHead } from "@/components/ui/card";
-
-export const dynamic = "force-dynamic";
+import { CardHead } from "@/components/ui/card";
+import { SectionHead } from "@/components/ui/section";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export const dynamic = "force-dynamic";
 
 export default async function EditSalePage({ params }: { params: Promise<{ id: string }> }) {
   await requireSession();
@@ -38,19 +39,15 @@ export default async function EditSalePage({ params }: { params: Promise<{ id: s
   const stockMap = Object.fromEntries(
     products.map((product) => [product.id, (stock.get(`product:${product.id}`) ?? new Decimal(0)).toString()])
   );
-  if (!sale || sale.deletedAt) notFound();
 
   return (
     <main className="page">
-      <div className="section-head">
-        <div>
-          <Link href="/sales" className="text-sm text-slate-600 underline">Back to sales</Link>
-        </div>
-      </div>
-      <h1>Edit sale {sale.invoiceNo}</h1>
-      <p className="mt-1 small text-slate-600">The invoice number and financial year stay unchanged when a sale is edited.</p>
+      <SectionHead title="Edit sale" desc={`Invoice ${sale.invoiceNo} — the invoice number and financial year stay unchanged.`}>
+        <Link href="/sales" className="text-sm text-muted-foreground underline hover:text-primary">Back to sales</Link>
+      </SectionHead>
+
       <section className="section">
-        <CardHead title="Edit sale" />
+        <CardHead title={`Edit sale ${sale.invoiceNo}`} />
         <SaleForm
           customers={customers}
           products={products.map((product) => ({

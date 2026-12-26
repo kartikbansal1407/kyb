@@ -3,25 +3,38 @@
 import * as React from "react";
 
 export type ButtonVariant = "primary" | "secondary" | "danger" | "ghost";
+export type ButtonSize = "sm" | "default" | "lg";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
+  size?: ButtonSize;
   loading?: boolean;
+  disabled?: boolean;
+  className?: string;
+  icon?: React.ReactNode;
 }
 
 const variantStyles: Record<ButtonVariant, string> = {
-  primary: "bg-blue-900 text-white border-blue-900 hover:bg-blue-800",
-  secondary: "bg-white text-slate-800 border-slate-300 hover:bg-slate-50",
-  danger: "bg-white text-red-700 border-red-700 hover:bg-red-50",
-  ghost: "bg-transparent text-slate-600 hover:bg-slate-100",
+  primary: "btn-base btn-primary",
+  secondary: "btn-base btn-secondary",
+  danger: "btn-base btn-danger",
+  ghost: "btn-base btn-ghost",
+};
+
+const sizeStyles: Record<ButtonSize, string> = {
+  sm: "btn-sm",
+  default: "",
+  lg: "btn-lg",
 };
 
 export function Button({
   children,
   variant = "primary",
+  size = "default",
   loading = false,
   disabled = false,
   className = "",
+  icon,
   ...props
 }: ButtonProps) {
   return (
@@ -29,13 +42,23 @@ export function Button({
       type="button"
       disabled={disabled || loading}
       className={[
-        "inline-flex items-center justify-center gap-2 rounded border px-4 py-2 text-sm font-medium min-h-[40px] transition-colors",
         variantStyles[variant],
+        sizeStyles[size],
+        icon && "btn-icon",
+        loading && "opacity-70",
         className,
-      ].join(" ")}
+      ].filter(Boolean).join(" ").trim()}
       {...props}
+      aria-busy={loading || undefined}
     >
-      {loading ? <span className="sr-only">Working…</span> : children}
+      {loading ? (
+        <span className="sr-only">Working…</span>
+      ) : (
+        <>
+          {icon && <span className="mr-1">{icon}</span>}
+          {children}
+        </>
+      )}
     </button>
   );
 }
@@ -48,4 +71,7 @@ export function SecondaryButton(props: ButtonProps) {
 }
 export function DangerButton(props: ButtonProps) {
   return <Button variant="danger" {...props} />;
+}
+export function GhostButton(props: ButtonProps) {
+  return <Button variant="ghost" {...props} />;
 }

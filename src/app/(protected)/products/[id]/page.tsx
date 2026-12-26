@@ -8,6 +8,7 @@ import { ProductForm } from "../product-form";
 import { ProductActiveToggle } from "../active-toggle";
 import { RecipeForm } from "../recipe-form";
 import { Card, CardHead } from "@/components/ui/card";
+import { SectionHead } from "@/components/ui/section";
 
 export const dynamic = "force-dynamic";
 
@@ -38,13 +39,9 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
 
   return (
     <main className="page">
-      <div className="section-head">
-        <div>
-          <Link href="/products" className="text-sm text-slate-600 underline">Back to products</Link>
-        </div>
-      </div>
-      <h1>{product.name} — {product.color}</h1>
-      <p className="mt-1 small text-slate-600">{product.isActive ? "Active" : "Archived"} · Available stock: <span className={`font-mono ${quantity.isZero() ? "text-red-700" : ""}`}>{quantity.toString()}</span> pieces</p>
+      <SectionHead title={product.name} desc={`${product.color} · ${product.isActive ? "Active" : "Archived"} · Available stock: ${quantity.toString()} pieces`}>
+        <Link href="/products" className="text-sm text-muted-foreground underline hover:text-primary">Back to products</Link>
+      </SectionHead>
 
       <section className="section">
         <CardHead title="Edit product" desc="Changing the piece rate affects future batches only; saved batch labour costs keep their snapshot." />
