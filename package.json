@@ -37,7 +37,7 @@
     "@next/eslint-plugin-next": "16.5.0",
     "@playwright/test": "1.57.0",
     "@tailwindcss/postcss": "4.3.3",
-    "@types/node": "24.10.1",
+    "@types/node": "26.6.12",
     "@types/pg": "8.15.6",
     "@types/react": "19.2.7",
     "@types/react-dom": "19.2.3",
