@@ -75,7 +75,7 @@ export function RecipeForm({
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 text-slate-600">
+            <thead className="border-b border-border text-muted-foreground">
               <tr>
                 <th className="py-2 pr-2">Raw material</th>
                 <th className="py-2 pr-2">Quantity per piece</th>

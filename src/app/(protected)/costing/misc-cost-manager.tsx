@@ -68,7 +68,7 @@ export function MiscCostManager({
 
   return (
     <div className="grid gap-4">
-      <form action={action} className="flex flex-wrap items-end gap-3 rounded border border-slate-200 bg-slate-50 p-3">
+      <form action={action} className="flex flex-wrap items-end gap-3 rounded border border-border bg-surface p-3">
         <input type="hidden" name="productId" value={productId} />
         <label className="grid gap-1 text-sm font-medium">
           Misc cost name
@@ -87,7 +87,7 @@ export function MiscCostManager({
 
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-200 text-slate-600">
+          <thead className="border-b border-border bg-secondary text-secondary-foreground">
             <tr>
               <th className="py-2 pr-2">Name and amount per piece</th>
               <th className="py-2 pr-2">Status</th>
@@ -96,7 +96,7 @@ export function MiscCostManager({
           </thead>
           <tbody>
             {rows.length === 0 ? (
-              <tr><td colSpan={3} className="py-3 text-slate-500">No misc costs yet.</td></tr>
+              <tr><td colSpan={3} className="py-3 text-muted-foreground">No misc costs yet.</td></tr>
             ) : rows.map((row) => <MiscCostRow key={row.id} {...row} />)}
           </tbody>
         </table>

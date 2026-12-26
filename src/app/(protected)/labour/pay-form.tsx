@@ -57,7 +57,7 @@ export function PayForm({
           className="rounded border border-slate-300 px-3 py-2 font-normal disabled:bg-slate-100"
         />
       </label>
-      <p className="text-xs text-slate-500">Partial payments are allowed. The amount cannot be more than the due.</p>
+      <p className="text-xs text-muted-foreground">Partial payments are allowed. The amount cannot be more than the due.</p>
       {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
       {state.success && <p role="status" className="text-sm text-green-700">{state.success}</p>}
       <div className="flex items-center gap-2">
@@ -68,7 +68,7 @@ export function PayForm({
         >
           {pending ? "Saving..." : "Save labour payment"}
         </button>
-        {settled && <span className="text-sm text-slate-500">Mark as paid is disabled because the due is not above zero.</span>}
+        {settled && <span className="text-sm text-muted-foreground">Mark as paid is disabled because the due is not above zero.</span>}
       </div>
     </form>
   );

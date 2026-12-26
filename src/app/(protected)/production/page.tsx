@@ -35,7 +35,7 @@ export default async function ProductionPage({
       <Card>
         <CardHead title={showDeleted ? "Deleted batches" : "Recent batches"} />
         <form method="get" action="/production" className="flex items-end gap-2 mb-4">
-          <select name="status" defaultValue={showDeleted ? "deleted" : "active"} className="rounded-lg border border-input-border bg-white text-sm px-2 py-2 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+            <select name="status" defaultValue={showDeleted ? "deleted" : "active"} className="rounded-lg border border-input-border bg-surface text-sm px-2 py-2 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
             <option value="active">Active</option>
             <option value="deleted">Deleted</option>
           </select>

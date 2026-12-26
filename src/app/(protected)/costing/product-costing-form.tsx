@@ -201,7 +201,7 @@ export function ProductCostingForm({
     <form action={action} className="grid max-w-6xl gap-4">
       <input type="hidden" name="payload" value={JSON.stringify(buildPayload())} />
 
-      <section className="rounded-lg border border-slate-200 bg-white p-5">
+      <section className="rounded-lg border border-border bg-surface p-5">
         <h2 className="text-base font-semibold">Product details</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-4">
           <label className="grid gap-1 text-sm font-medium">
@@ -212,7 +212,7 @@ export function ProductCostingForm({
               onChange={(event) => setName(event.target.value)}
               required
               maxLength={200}
-              className="rounded border border-slate-300 px-3 py-2 font-normal"
+              className="rounded border border-input-border px-3 py-2 font-normal"
             />
           </label>
           <label className="grid gap-1 text-sm font-medium">
@@ -223,7 +223,7 @@ export function ProductCostingForm({
               onChange={(event) => setColor(event.target.value)}
               required
               maxLength={100}
-              className="rounded border border-slate-300 px-3 py-2 font-normal"
+              className="rounded border border-input-border px-3 py-2 font-normal"
             />
           </label>
           <label className="grid gap-1 text-sm font-medium">
@@ -235,7 +235,7 @@ export function ProductCostingForm({
               required
               inputMode="decimal"
               placeholder="0.00"
-              className="rounded border border-slate-300 px-3 py-2 font-normal"
+              className="rounded border border-input-border px-3 py-2 font-normal"
             />
           </label>
           <label className="grid gap-1 text-sm font-medium">
@@ -246,7 +246,7 @@ export function ProductCostingForm({
               onChange={(event) => setHsnCode(event.target.value)}
               required
               maxLength={20}
-              className="rounded border border-slate-300 px-3 py-2 font-normal"
+              className="rounded border border-input-border px-3 py-2 font-normal"
             />
           </label>
           <label className="grid gap-1 text-sm font-medium">
@@ -255,7 +255,7 @@ export function ProductCostingForm({
               name="gstRate"
               value={gstRate}
               onChange={(event) => setGstRate(event.target.value)}
-              className="rounded border border-slate-300 px-3 py-2 font-normal"
+              className="rounded border border-input-border px-3 py-2 font-normal"
             >
               {GST_OPTIONS.map((option) => (
                 <option key={option} value={option}>
@@ -273,35 +273,35 @@ export function ProductCostingForm({
               required
               inputMode="decimal"
               placeholder="0.00"
-              className="rounded border border-slate-300 px-3 py-2 font-normal"
+              className="rounded border border-input-border px-3 py-2 font-normal"
             />
           </label>
         </div>
       </section>
 
-      <section className="rounded-lg border border-slate-200 bg-white p-5">
+      <section className="rounded-lg border border-border bg-surface p-5">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-base font-semibold">Raw materials (per piece)</h2>
           <button
             type="button"
             onClick={addMaterialLine}
             disabled={pending}
-            className="rounded border border-slate-300 px-3 py-1 text-sm"
+            className="rounded border border-input-border px-3 py-1 text-sm"
           >
             + Add raw material
           </button>
         </div>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm text-muted-foreground">
           Pick each raw material only once. Quantity is per finished piece. Price is fetched from the raw material.
         </p>
         {lines.length === 0 ? (
-          <p className="rounded border border-dashed border-slate-300 p-3 text-sm text-slate-600">
+          <p className="rounded border border-dashed border-input-border p-3 text-sm text-muted-foreground">
             No raw materials yet. Add every material needed to make one piece.
           </p>
         ) : (
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 text-slate-600">
+              <thead className="border-b border-border text-muted-foreground">
                 <tr>
                   <th className="py-2 pr-2">Raw material</th>
                   <th className="py-2 pr-2 text-right">Unit</th>
@@ -318,13 +318,13 @@ export function ProductCostingForm({
                   const price = rowPrice(line);
                   const cost = rowCost(line);
                   return (
-                    <tr key={line.key} className="border-b border-slate-100">
+                    <tr key={line.key} className="border-b border-border">
                       <td className="py-2 pr-2">
                         <select
                           value={line.materialId}
                           onChange={(event) => setLine(line.key, { materialId: event.target.value })}
                           required
-                          className="w-56 rounded border border-slate-300 px-2 py-1"
+                          className="w-56 rounded border border-input-border px-2 py-1"
                         >
                           <option value="">Select material</option>
                           {materials
@@ -346,7 +346,7 @@ export function ProductCostingForm({
                           required
                           inputMode="decimal"
                           placeholder="0.0000"
-                          className="w-32 rounded border border-slate-300 px-2 py-1 font-mono"
+                          className="w-32 rounded border border-input-border px-2 py-1 font-mono"
                         />
                       </td>
                       <td className="py-2 pr-2 text-right">
@@ -356,7 +356,7 @@ export function ProductCostingForm({
                           required
                           inputMode="decimal"
                           placeholder="0"
-                          className="w-24 rounded border border-slate-300 px-2 py-1 font-mono"
+                          className="w-24 rounded border border-input-border px-2 py-1 font-mono"
                         />
                       </td>
                       <td className="py-2 pr-2 text-right font-mono">
@@ -369,7 +369,7 @@ export function ProductCostingForm({
                         <button
                           type="button"
                           onClick={() => removeMaterialLine(line.key)}
-                          className="rounded border border-slate-300 px-2 py-1 text-xs"
+                          className="rounded border border-input-border px-2 py-1 text-xs"
                         >
                           Remove
                         </button>
@@ -388,26 +388,26 @@ export function ProductCostingForm({
         )}
       </section>
 
-      <section className="rounded-lg border border-slate-200 bg-white p-5">
+      <section className="rounded-lg border border-border bg-surface p-5">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-base font-semibold">Miscellaneous costs (per piece, optional)</h2>
           <button
             type="button"
             onClick={addMiscLine}
             disabled={pending}
-            className="rounded border border-slate-300 px-3 py-1 text-sm"
+            className="rounded border border-input-border px-3 py-1 text-sm"
           >
             + Add misc cost
           </button>
         </div>
         {miscs.length === 0 ? (
-          <p className="mt-3 rounded border border-dashed border-slate-300 p-3 text-sm text-slate-600">
+          <p className="mt-3 rounded border border-dashed border-input-border p-3 text-sm text-muted-foreground">
             No miscellaneous costs yet.
           </p>
         ) : (
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 text-slate-600">
+              <thead className="border-b border-border text-muted-foreground">
                 <tr>
                   <th className="py-2 pr-2">Name</th>
                   <th className="py-2 pr-2 text-right">Amount / piece</th>
@@ -416,14 +416,14 @@ export function ProductCostingForm({
               </thead>
               <tbody>
                 {miscs.map((line) => (
-                  <tr key={line.key} className="border-b border-slate-100">
+                  <tr key={line.key} className="border-b border-border">
                     <td className="py-2 pr-2">
                       <input
                         value={line.name}
                         onChange={(event) => setMisc(line.key, { name: event.target.value })}
                         required
                         maxLength={200}
-                        className="rounded border border-slate-300 px-2 py-1"
+                        className="rounded border border-input-border px-2 py-1"
                       />
                     </td>
                     <td className="py-2 pr-2 text-right">
@@ -433,14 +433,14 @@ export function ProductCostingForm({
                         required
                         inputMode="decimal"
                         placeholder="0.00"
-                        className="w-32 rounded border border-slate-300 px-2 py-1 font-mono"
+                        className="w-32 rounded border border-input-border px-2 py-1 font-mono"
                       />
                     </td>
                     <td className="py-2">
                       <button
                         type="button"
                         onClick={() => removeMiscLine(line.key)}
-                        className="rounded border border-slate-300 px-2 py-1 text-xs"
+                        className="rounded border border-input-border px-2 py-1 text-xs"
                       >
                         Remove
                       </button>
@@ -453,11 +453,11 @@ export function ProductCostingForm({
         )}
       </section>
 
-      <section className="rounded-lg border border-slate-200 bg-white p-5">
+      <section className="rounded-lg border border-border bg-surface p-5">
         <h2 className="text-base font-semibold">Cost build-up (live)</h2>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 text-slate-600">
+            <thead className="border-b border-border text-muted-foreground">
               <tr>
                 <th className="py-2 pr-2">Material</th>
                 <th className="py-2 pr-2 text-right">Unit</th>
@@ -469,13 +469,13 @@ export function ProductCostingForm({
             </thead>
             <tbody>
               {lines.length === 0 ? (
-                <tr><td colSpan={6} className="py-4 text-slate-500">No materials yet.</td></tr>
+                <tr><td colSpan={6} className="py-4 text-muted-foreground">No materials yet.</td></tr>
               ) :
                 lines.map((line) => {
                   const material = materials.find((item) => item.id === line.materialId);
                   const cost = rowCost(line);
                   return (
-                    <tr key={line.key} className="border-b border-slate-100">
+                    <tr key={line.key} className="border-b border-border">
                       <td className="py-2 pr-2">{material ? material.name : line.materialId}</td>
                       <td className="py-2 pr-2 text-right font-mono">{material ? material.unit : "—"}</td>
                       <td className="py-2 pr-2 text-right font-mono">{safeDecimal(line.qtyPerPiece).toFixed(4)}</td>
@@ -487,7 +487,7 @@ export function ProductCostingForm({
                     </tr>
                   );
                 })}
-              <tr className="border-t border-slate-300 font-semibold">
+              <tr className="border-t border-input-border font-semibold">
                 <td className="py-2 pr-2" colSpan={5}>Raw material total</td>
                 <td className="py-2 pr-2 text-right font-mono">{money(rawMaterialTotal)}</td>
               </tr>
@@ -532,7 +532,7 @@ export function ProductCostingForm({
         >
           {pending ? "Saving..." : productId ? "Save costing" : "Add product costing"}
         </button>
-        <Link href={productId ? `/costing/products/${productId}` : "/costing"} className="text-sm text-slate-600 underline">
+        <Link href={productId ? `/costing/products/${productId}` : "/costing"} className="text-sm text-muted-foreground underline">
           Cancel
         </Link>
       </div>

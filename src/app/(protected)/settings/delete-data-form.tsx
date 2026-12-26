@@ -18,7 +18,7 @@ export function DeleteDataForm() {
           placeholder='Type "DELETE ALL DATA"'
           className="rounded border border-slate-300 px-3 py-2 font-normal"
         />
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           This permanently deletes all business records, settings, and every backup and export file. This cannot be undone.
         </p>
       </label>
@@ -28,7 +28,7 @@ export function DeleteDataForm() {
         <button
           type="submit"
           disabled={pending}
-          className="rounded bg-white text-red-700 border-red-700 hover:bg-red-50 px-4 py-2 text-sm font-medium disabled:opacity-60"
+          className="rounded bg-surface text-red-700 border-red-700 hover:bg-red-50 px-4 py-2 text-sm font-medium disabled:opacity-60"
         >
           {pending ? "Deleting…" : "Delete all data and backups"}
         </button>

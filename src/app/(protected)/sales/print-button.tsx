@@ -5,7 +5,7 @@ export function PrintButton() {
     <button
       type="button"
       onClick={() => window.print()}
-      className="print-hidden rounded border border-slate-300 bg-white px-4 py-2 text-sm font-medium"
+      className="print-hidden rounded border border-border bg-surface px-4 py-2 text-sm font-medium"
     >
       Print invoice
     </button>

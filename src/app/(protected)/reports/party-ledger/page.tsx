@@ -24,9 +24,9 @@ export default async function PartyLedgerPage({
   if (!selected || !ledger) {
     return (
       <main className="mx-auto max-w-5xl p-6">
-        <p className="text-xs font-semibold tracking-widest text-slate-500">REPORTS</p>
+        <p className="text-xs font-semibold tracking-widest text-muted-foreground">REPORTS</p>
         <h1 className="mt-1 text-2xl font-bold">Party ledger</h1>
-        <p className="mt-4 text-sm text-slate-600">
+        <p className="mt-4 text-sm text-muted-foreground">
           Add a party first. <Link href="/parties" className="underline">Go to parties</Link>
         </p>
       </main>
@@ -37,14 +37,14 @@ export default async function PartyLedgerPage({
 
   return (
     <main className="mx-auto max-w-6xl p-6">
-      <p className="text-xs font-semibold tracking-widest text-slate-500">REPORTS</p>
+      <p className="text-xs font-semibold tracking-widest text-muted-foreground">REPORTS</p>
       <h1 className="mt-1 text-2xl font-bold">Party ledger</h1>
 
-      <section className="mt-6 rounded-lg border border-slate-200 bg-white p-5">
+      <section className="mt-6 rounded-lg border border-border bg-surface p-5">
         <form method="get" action="/reports/party-ledger" className="flex flex-wrap items-end gap-3">
           <label className="grid gap-1 text-sm font-medium">
             Party
-            <select name="party" defaultValue={selected.id} className="w-80 rounded border border-slate-300 px-3 py-2 font-normal">
+            <select name="party" defaultValue={selected.id} className="w-80 rounded border border-input-border px-3 py-2 font-normal">
               {parties.map((party) => (
                 <option key={party.id} value={party.id}>
                   {party.type === "CUSTOMER" ? "Customer" : "Supplier"} - {party.name}{party.isActive ? "" : " (archived)"}
@@ -61,27 +61,27 @@ export default async function PartyLedgerPage({
           </Link>
         </form>
         <dl className="mt-4 grid gap-3 sm:grid-cols-3">
-          <div className="rounded border border-slate-200 p-3 text-sm">
-            <dt className="text-slate-600">GST balance</dt>
+          <div className="rounded border border-border p-3 text-sm">
+            <dt className="text-muted-foreground">GST balance</dt>
             <dd className={`font-mono text-lg ${current.gstBalance.isNegative() ? "text-red-700" : ""}`}>{current.gstBalance.toFixed(2)}</dd>
           </div>
-          <div className="rounded border border-slate-200 p-3 text-sm">
-            <dt className="text-slate-600">Non-GST balance</dt>
+          <div className="rounded border border-border p-3 text-sm">
+            <dt className="text-muted-foreground">Non-GST balance</dt>
             <dd className={`font-mono text-lg ${current.nonGstBalance.isNegative() ? "text-red-700" : ""}`}>{current.nonGstBalance.toFixed(2)}</dd>
           </div>
-          <div className="rounded border border-slate-200 p-3 text-sm">
-            <dt className="text-slate-600">Total balance</dt>
+          <div className="rounded border border-border p-3 text-sm">
+            <dt className="text-muted-foreground">Total balance</dt>
             <dd className={`font-mono text-lg ${current.gstBalance.plus(current.nonGstBalance).isNegative() ? "text-red-700" : ""}`}>
               {current.gstBalance.plus(current.nonGstBalance).toFixed(2)}
             </dd>
           </div>
         </dl>
-        <p className="mt-2 text-xs text-slate-500">Positive means the party owes the business. Negative means the business owes the party.</p>
+        <p className="mt-2 text-xs text-muted-foreground">Positive means the party owes the business. Negative means the business owes the party.</p>
       </section>
 
-      <section className="mt-6 overflow-x-auto rounded-lg border border-slate-200 bg-white p-5">
+      <section className="mt-6 overflow-x-auto rounded-lg border border-border bg-surface p-5">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-200 text-slate-600">
+          <thead className="border-b border-border text-muted-foreground">
             <tr>
               <th className="py-2 pr-4">Date</th>
               <th className="py-2 pr-4">Description</th>
@@ -94,7 +94,7 @@ export default async function PartyLedgerPage({
           </thead>
           <tbody>
             {ledger.rows.map((row, index) => (
-              <tr key={`${row.date.toISOString()}-${index}`} className={`border-b border-slate-100 ${index === 0 ? "font-medium" : ""}`}>
+              <tr key={`${row.date.toISOString()}-${index}`} className={`border-b border-border ${index === 0 ? "font-medium" : ""}`}>
                 <td className="py-2 pr-4 whitespace-nowrap">{formatDateOnly(row.date)}</td>
                 <td className="py-2 pr-4">{row.description}</td>
                 <td className="py-2 pr-4">{row.ref ?? ""}</td>

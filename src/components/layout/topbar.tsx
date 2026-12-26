@@ -44,7 +44,7 @@ const STATUS_COLORS: Record<string, string> = {
 
 export function TopBar({ businessName, status, statusLabel, collapsed, setCollapsed, mobileOpen, setMobileOpen }: TopBarProps) {
   return (
-    <header className="print-hidden fixed top-0 left-0 right-0 z-40 border-b border-border bg-white">
+    <header className="print-hidden fixed top-0 left-0 right-0 z-40 border-b border-border bg-surface">
       <div className="flex items-center justify-between h-14 px-3 sm:px-6">
         <div className="flex items-center gap-3 shrink-0">
           <button
@@ -81,7 +81,7 @@ export function TopBar({ businessName, status, statusLabel, collapsed, setCollap
               <span className="hidden sm:inline">Account</span>
               <svg className="w-4 h-4 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 9l-7 7-7-7" /></svg>
             </summary>
-            <div className="absolute right-0 z-50 mt-2 grid w-48 gap-1 rounded border border-border bg-white p-1 text-sm shadow-lg">
+              <div className="absolute right-0 z-50 mt-2 grid w-48 gap-1 rounded border border-border bg-surface p-1 text-sm shadow-lg">
               {ACCOUNT_MENU.map((item) => (
                 <Link
                   key={item.href}

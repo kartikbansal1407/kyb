@@ -36,14 +36,14 @@ export default async function StockLedgerPage({
         <form method="get" action="/stock-ledger" className="flex items-end gap-2 mb-4">
           <label className="grid gap-1 text-xs font-medium">
             Reason
-            <select name="reason" defaultValue={reason ?? ""} className="rounded-lg border border-input-border bg-white text-sm px-3 py-2 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+            <select name="reason" defaultValue={reason ?? ""} className="rounded-lg border border-input-border bg-surface text-sm px-3 py-2 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
               <option value="">All</option>
               {REASONS.map((item) => (
                 <option key={item} value={item}>{item}</option>
               ))}
             </select>
           </label>
-          <button type="submit" className="rounded-lg border border-input-border bg-white text-sm px-3 py-2 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">Filter</button>
+          <button type="submit" className="rounded-lg border border-input-border bg-surface text-sm px-3 py-2 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">Filter</button>
         </form>
 
         <div className="table-wrap">

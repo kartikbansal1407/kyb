@@ -64,7 +64,7 @@ export default async function SaleInvoicePage({ params }: { params: Promise<{ id
         <PrintButton />
       </div>
 
-      <article className="rounded-xl border border-border bg-white p-8 text-foreground shadow-sm">
+      <article className="rounded-xl border border-border bg-surface p-8 text-foreground shadow-sm">
         <header className="flex items-start justify-between border-b border-border pb-4 mb-6">
           <div>
             <h1 className="text-lg font-bold">{settings?.businessName || "KYB"}</h1>

@@ -44,7 +44,7 @@ export function Sidebar({ items, collapsed = false, onToggle, className = "" }: 
   return (
     <aside
       className={[
-        "fixed left-0 top-0 bottom-0 z-30 w-64 border-r border-border bg-white transition-width duration-300",
+        "fixed left-0 top-0 bottom-0 z-30 w-64 border-r border-border bg-surface transition-width duration-300",
         collapsed ? "-translate-x-full md:translate-x-0" : "",
         className,
       ].filter(Boolean).join(" ").trim()}
@@ -106,7 +106,7 @@ export function SidebarMobileOverlay({ open, onClose }: { open: boolean; onClose
         onClick={onClose}
         aria-hidden="true"
       />
-      <aside className="fixed left-0 top-0 bottom-0 z-30 w-80 bg-white border-r border-border shadow-lg">
+      <aside className="fixed left-0 top-0 bottom-0 z-30 w-80 bg-surface border-r border-border shadow-lg">
         <div className="flex items-center justify-between h-14 px-4 border-b border-border">
           <span className="font-bold text-primary text-lg tracking-tight">KYB</span>
           <button onClick={onClose} className="rounded-lg p-1.5 text-muted-foreground hover:bg-secondary" aria-label="Close menu">

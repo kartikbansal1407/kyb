@@ -13,8 +13,8 @@ export function Card({ children, padded = true, elevated = false, className = ""
   return (
     <div
       className={[
-        "rounded-lg border bg-white",
-        elevated ? "shadow-sm border-slate-200" : "border-border",
+        "rounded-lg border bg-surface",
+        elevated ? "shadow-sm border-border" : "border-border",
         padded ? "p-6" : "p-4",
         className,
       ].filter(Boolean).join(" ").trim()}
