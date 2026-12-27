@@ -217,13 +217,13 @@ export function SaleForm({
       <input type="hidden" name="payload" value={JSON.stringify(payload)} />
 
       {pendingDraft && (
-        <div className="rounded-lg border border-warning/20 bg-warning/5 p-4">
-          <p className="font-medium text-warning-dark">An unsaved draft was found.</p>
-          <div className="mt-3 flex gap-2">
-            <Button variant="danger" onClick={restore} size="sm">
+        <div className="rounded-lg border border-warning-border bg-warning-light p-4">
+          <p className="font-semibold text-warning">An unsaved draft was found.</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button variant="primary" onClick={restore} size="sm">
               Restore unsaved draft
             </Button>
-            <Button variant="ghost" onClick={discard} size="sm">
+            <Button variant="secondary" onClick={discard} size="sm">
               Discard
             </Button>
           </div>
@@ -280,10 +280,11 @@ export function SaleForm({
                 <tr key={item.key} className="border-b border-border">
                   <td>
                     <Select
+                      aria-label="Product"
                       value={item.productId}
                       onChange={(event: React.ChangeEvent<HTMLSelectElement>) => selectProduct(item.key, event.target.value)}
                       required
-                      className="w-48"
+                      className="min-w-[190px]"
                     >
                       <option value="">Select product</option>
                       {products.map((product) => (
@@ -323,7 +324,7 @@ export function SaleForm({
                     />
                   </td>
                   <td className="right">
-                    <Select value={item.gstRate} onChange={(event: React.ChangeEvent<HTMLSelectElement>) => updateLine(item.key, { gstRate: event.target.value as Gst })} disabled={!isGst} className="w-24">
+                    <Select aria-label="GST rate" value={item.gstRate} onChange={(event: React.ChangeEvent<HTMLSelectElement>) => updateLine(item.key, { gstRate: event.target.value as Gst })} disabled={!isGst} className="min-w-[84px]">
                       {GST_OPTIONS.map((option) => (
                         <option key={option.value} value={option.value}>{option.label}</option>
                       ))}
@@ -383,7 +384,7 @@ export function SaleForm({
         </p>
       )}
       <div>
-        <Button variant="primary" type="submit" disabled={pending || Boolean(state.success) || !allValid} className="w-full">
+        <Button variant="primary" type="submit" loading={pending} disabled={Boolean(state.success) || !allValid} className="w-full">
           {pending ? "Saving…" : initial ? "Save changes" : "Save sale"}
         </Button>
       </div>

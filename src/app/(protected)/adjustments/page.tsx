@@ -40,31 +40,29 @@ export default async function AdjustmentsPage({
 
   return (
     <main className="page">
-      <SectionHead title="Stock adjustment" desc="Add or remove stock for a material or product with a reason and note." />
+      <SectionHead kicker="Operations" title="Stock adjustment" desc="Add or remove stock for a material or product with a reason and note." />
 
-      <section className="section">
+      <Card>
         <CardHead title="New adjustment" />
-        <div className="mt-3">
-          <AdjustmentForm
-            materials={materials}
-            products={products}
-            today={formatDateOnly(todayDateOnly())}
-          />
-        </div>
-      </section>
+        <AdjustmentForm
+          materials={materials}
+          products={products}
+          today={formatDateOnly(todayDateOnly())}
+        />
+      </Card>
 
-      <section className="section">
-        <div className="flex items-center justify-between">
-          <CardHead title={showDeleted ? "Deleted adjustments" : "Adjustments"} />
-          <form method="get" action="/adjustments" className="flex items-end gap-2">
-            <Select label="" name="status" defaultValue={showDeleted ? "deleted" : "active"}>
+      <Card>
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <CardHead title={showDeleted ? "Deleted adjustments" : "Adjustments"} className="mb-0" />
+          <form method="get" action="/adjustments" className="flex items-center gap-2">
+            <Select aria-label="Filter adjustments status" name="status" defaultValue={showDeleted ? "deleted" : "active"}>
               <option value="active">Active</option>
               <option value="deleted">Deleted</option>
             </Select>
             <Button variant="secondary" type="submit" size="sm">Show</Button>
           </form>
         </div>
-        <div className="mt-3 table-wrap">
+        <div className="table-wrap">
           <table className="data">
             <thead>
               <tr>
@@ -99,7 +97,7 @@ export default async function AdjustmentsPage({
             </tbody>
           </table>
         </div>
-      </section>
+      </Card>
     </main>
   );
 }
