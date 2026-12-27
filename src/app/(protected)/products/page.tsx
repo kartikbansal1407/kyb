@@ -50,17 +50,22 @@ export default async function ProductsPage({
 
   return (
     <main className="page">
-      <SectionHead title="Products" desc="Manage your product catalogue.">
-        <Link href="/products?add=1" className="rounded-lg border border-primary bg-primary text-white px-4 py-2 text-sm font-medium">+ Add product</Link>
-      </SectionHead>
+      <SectionHead
+        kicker="Masters"
+        title="Products"
+        desc="Manage your product catalogue."
+        actions={
+          <Link href="/products?add=1" className="btn-base btn-primary">
+            + Add product
+          </Link>
+        }
+      />
 
       {showAdd && (
-        <section className="section">
-          <CardHead title="Add a product" actions={<Link href="/products" className="text-sm text-muted-foreground underline">Cancel</Link>} />
-          <div className="mt-3">
-            <ProductForm />
-          </div>
-        </section>
+        <Card>
+          <CardHead title="Add a product" actions={<Link href="/products" className="text-sm font-medium text-muted-foreground hover:text-foreground underline">Cancel</Link>} />
+          <ProductForm />
+        </Card>
       )}
 
       <section className="section">

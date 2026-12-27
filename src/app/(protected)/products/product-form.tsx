@@ -2,6 +2,8 @@
 
 import { useActionState } from "react";
 import { createProduct, updateProduct } from "./actions";
+import { Input, Select } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 type State = { error?: string; success?: string };
 type Gst = "ZERO" | "FIVE" | "TWELVE" | "EIGHTEEN" | "TWENTY_EIGHT";
@@ -33,44 +35,34 @@ export function ProductForm({
   );
 
   return (
-    <form action={action} className="grid max-w-2xl gap-3">
+    <form action={action} className="grid max-w-2xl gap-4">
       {product && <input type="hidden" name="id" value={product.id} />}
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="grid gap-1 text-sm font-medium">
-          Name
-          <input name="name" defaultValue={product?.name ?? ""} required maxLength={200} className="rounded border border-slate-300 px-3 py-2 font-normal" />
-        </label>
-        <label className="grid gap-1 text-sm font-medium">
-          Colour
-          <input name="color" defaultValue={product?.color ?? ""} required maxLength={100} className="rounded border border-slate-300 px-3 py-2 font-normal" />
-        </label>
-        <label className="grid gap-1 text-sm font-medium">
-          Selling price (per piece)
-          <input name="sellingPrice" defaultValue={product?.sellingPrice ?? ""} required inputMode="decimal" placeholder="0.00" className="rounded border border-slate-300 px-3 py-2 font-normal" />
-        </label>
-        <label className="grid gap-1 text-sm font-medium">
-          Piece rate (labour per piece)
-          <input name="pieceRate" defaultValue={product?.pieceRate ?? ""} required inputMode="decimal" placeholder="0.00" className="rounded border border-slate-300 px-3 py-2 font-normal" />
-        </label>
-        <label className="grid gap-1 text-sm font-medium">
-          HSN code
-          <input name="hsnCode" defaultValue={product?.hsnCode ?? ""} required maxLength={20} className="rounded border border-slate-300 px-3 py-2 font-normal" />
-        </label>
-        <label className="grid gap-1 text-sm font-medium">
-          GST rate
-          <select name="gstRate" defaultValue={product?.gstRate ?? "EIGHTEEN"} className="rounded border border-slate-300 px-3 py-2 font-normal">
-            {GST_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>{option.label}</option>
-            ))}
-          </select>
-        </label>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <Input label="Name" name="name" defaultValue={product?.name ?? ""} required maxLength={200} />
+        <Input label="Colour" name="color" defaultValue={product?.color ?? ""} required maxLength={100} />
+        <Input label="Selling price (per piece)" name="sellingPrice" defaultValue={product?.sellingPrice ?? ""} required inputMode="decimal" placeholder="0.00" />
+        <Input label="Piece rate (labour per piece)" name="pieceRate" defaultValue={product?.pieceRate ?? ""} required inputMode="decimal" placeholder="0.00" />
+        <Input label="HSN code" name="hsnCode" defaultValue={product?.hsnCode ?? ""} required maxLength={20} />
+        <Select label="GST rate" name="gstRate" defaultValue={product?.gstRate ?? "EIGHTEEN"}>
+          {GST_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>{option.label}</option>
+          ))}
+        </Select>
       </div>
-      {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
-      {state.success && <p role="status" className="text-sm text-green-700">{state.success}</p>}
+      {state.error && (
+        <p role="alert" className="rounded-lg border border-danger-border bg-danger-light px-3 py-2 text-sm text-danger">
+          {state.error}
+        </p>
+      )}
+      {state.success && (
+        <p role="status" className="rounded-lg border border-success-border bg-success-light px-3 py-2 text-sm text-success">
+          {state.success}
+        </p>
+      )}
       <div>
-        <button type="submit" disabled={pending} className="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-60">
-          {pending ? "Saving..." : product ? "Save product" : "Add product"}
-        </button>
+        <Button type="submit" variant="primary" loading={pending}>
+          {pending ? "Saving…" : product ? "Save product" : "Add product"}
+        </Button>
       </div>
     </form>
   );

@@ -36,15 +36,17 @@ export default async function PartyLedgerPage({
   const current = ledger.rows[ledger.rows.length - 1]!;
 
   return (
-    <main className="mx-auto max-w-6xl p-6">
-      <p className="text-xs font-semibold tracking-widest text-muted-foreground">REPORTS</p>
-      <h1 className="mt-1 text-2xl font-bold">Party ledger</h1>
+    <main className="page">
+      <header className="flex flex-col gap-2 border-b border-border pb-4">
+        <p className="text-[0.7rem] font-bold uppercase tracking-widest text-muted-foreground">Reports</p>
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">Party ledger</h1>
+      </header>
 
-      <section className="mt-6 rounded-lg border border-border bg-surface p-5">
+      <section className="rounded-xl border border-border bg-surface p-5">
         <form method="get" action="/reports/party-ledger" className="flex flex-wrap items-end gap-3">
-          <label className="grid gap-1 text-sm font-medium">
+          <label className="grid gap-1 text-xs font-semibold text-muted-foreground">
             Party
-            <select name="party" defaultValue={selected.id} className="w-80 rounded border border-input-border px-3 py-2 font-normal">
+            <select name="party" defaultValue={selected.id} className="w-full sm:w-80 rounded-lg border border-input-border bg-surface px-3 py-2 text-sm font-normal text-foreground min-h-[40px]">
               {parties.map((party) => (
                 <option key={party.id} value={party.id}>
                   {party.type === "CUSTOMER" ? "Customer" : "Supplier"} - {party.name}{party.isActive ? "" : " (archived)"}
@@ -52,35 +54,35 @@ export default async function PartyLedgerPage({
               ))}
             </select>
           </label>
-          <button type="submit" className="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white">Show</button>
+          <button type="submit" className="btn-base btn-primary">Show</button>
           <Link
             href={`/api/reports/party-ledger?party=${selected.id}`}
-            className="rounded border border-slate-300 px-4 py-2 text-sm"
+            className="btn-base btn-secondary"
           >
             Export CSV
           </Link>
         </form>
         <dl className="mt-4 grid gap-3 sm:grid-cols-3">
-          <div className="rounded border border-border p-3 text-sm">
-            <dt className="text-muted-foreground">GST balance</dt>
-            <dd className={`font-mono text-lg ${current.gstBalance.isNegative() ? "text-red-700" : ""}`}>{current.gstBalance.toFixed(2)}</dd>
+          <div className="rounded-lg border border-border bg-surface-subtle p-3.5 text-sm">
+            <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">GST balance</dt>
+            <dd className={`mt-1 font-mono tabular text-lg font-bold ${current.gstBalance.isNegative() ? "text-danger" : "text-foreground"}`}>{current.gstBalance.toFixed(2)}</dd>
           </div>
-          <div className="rounded border border-border p-3 text-sm">
-            <dt className="text-muted-foreground">Non-GST balance</dt>
-            <dd className={`font-mono text-lg ${current.nonGstBalance.isNegative() ? "text-red-700" : ""}`}>{current.nonGstBalance.toFixed(2)}</dd>
+          <div className="rounded-lg border border-border bg-surface-subtle p-3.5 text-sm">
+            <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Non-GST balance</dt>
+            <dd className={`mt-1 font-mono tabular text-lg font-bold ${current.nonGstBalance.isNegative() ? "text-danger" : "text-foreground"}`}>{current.nonGstBalance.toFixed(2)}</dd>
           </div>
-          <div className="rounded border border-border p-3 text-sm">
-            <dt className="text-muted-foreground">Total balance</dt>
-            <dd className={`font-mono text-lg ${current.gstBalance.plus(current.nonGstBalance).isNegative() ? "text-red-700" : ""}`}>
+          <div className="rounded-lg border border-border bg-surface-subtle p-3.5 text-sm">
+            <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Total balance</dt>
+            <dd className={`mt-1 font-mono tabular text-lg font-bold ${current.gstBalance.plus(current.nonGstBalance).isNegative() ? "text-danger" : "text-foreground"}`}>
               {current.gstBalance.plus(current.nonGstBalance).toFixed(2)}
             </dd>
           </div>
         </dl>
-        <p className="mt-2 text-xs text-muted-foreground">Positive means the party owes the business. Negative means the business owes the party.</p>
+        <p className="mt-2.5 text-xs text-muted-foreground">Positive means the party owes the business. Negative means the business owes the party.</p>
       </section>
 
-      <section className="mt-6 overflow-x-auto rounded-lg border border-border bg-surface p-5">
-        <table className="w-full text-left text-sm">
+      <section className="table-wrap">
+        <table className="data">
           <thead className="border-b border-border text-muted-foreground">
             <tr>
               <th className="py-2 pr-4">Date</th>

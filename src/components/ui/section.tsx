@@ -2,36 +2,52 @@
 
 import * as React from "react";
 
-interface SectionProps extends React.HTMLAttributes<HTMLDivElement> {
+interface SectionProps extends React.HTMLAttributes<HTMLElement> {
   children: React.ReactNode;
   className?: string;
 }
 
 export function Section({ children, className = "", ...props }: SectionProps) {
   return (
-    <div className={["mt-6", className].filter(Boolean).join(" ").trim()} {...props}>
+    <section className={["section", className].filter(Boolean).join(" ").trim()} {...props}>
       {children}
-    </div>
+    </section>
   );
 }
 
 interface SectionHeadProps {
   title: string;
   desc?: string;
+  kicker?: string;
   actions?: React.ReactNode;
   children?: React.ReactNode;
   className?: string;
 }
 
-export function SectionHead({ title, desc, actions, children, className = "" }: SectionHeadProps) {
+export function SectionHead({ title, desc, kicker, actions, children, className = "" }: SectionHeadProps) {
+  const rightContent = actions ?? children;
   return (
-    <div className={["flex flex-wrap items-center justify-between gap-3 mb-4", className].filter(Boolean).join(" ").trim()}>
-      <div>
-        <p className="text-[0.75rem] font-semibold uppercase tracking-wider text-muted-foreground">{title}</p>
-        {desc && <p className="mt-0.5 text-sm text-foreground">{desc}</p>}
-        {children}
+    <header
+      className={[
+        "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4",
+        className,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .trim()}
+    >
+      <div className="min-w-0">
+        {kicker && (
+          <p className="text-[0.7rem] font-bold uppercase tracking-widest text-muted-foreground mb-1">
+            {kicker}
+          </p>
+        )}
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">{title}</h1>
+        {desc && <p className="mt-1 text-sm text-muted-foreground">{desc}</p>}
       </div>
-      {actions && <div className="ml-auto flex items-center gap-2">{actions}</div>}
-    </div>
+      {rightContent && (
+        <div className="flex flex-wrap items-center gap-2 shrink-0">{rightContent}</div>
+      )}
+    </header>
   );
 }

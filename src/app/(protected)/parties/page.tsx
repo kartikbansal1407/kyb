@@ -27,12 +27,13 @@ function buildHref(query: string, status: string, type: string, page: number): s
 export default async function PartiesPage({
   searchParams
 }: {
-  searchParams: Promise<{ q?: string; status?: string; type?: string; page?: string }>;
+  searchParams: Promise<{ q?: string; status?: string; type?: string; page?: string; add?: string }>;
 }) {
   await requireSession();
   const params = await searchParams;
   const query = typeof params.q === "string" ? params.q.trim() : "";
   const status = params.status === "archived" ? "archived" : "active";
+  const showAdd = params.add === "1";
   const type = params.type === "SUPPLIER" || params.type === "CUSTOMER" ? params.type : "";
   const requestedPage = Number.parseInt(typeof params.page === "string" ? params.page : "1", 10);
   const page = Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1;
@@ -64,16 +65,32 @@ export default async function PartiesPage({
 
   return (
     <main className="page">
-      <SectionHead title="Parties" desc="Customers and suppliers with opening balances.">
-        <Link href="/parties/new" className="rounded-lg border border-primary bg-primary text-white px-4 py-2 text-sm font-medium">+ Add party</Link>
-      </SectionHead>
+      <SectionHead
+        kicker="People"
+        title="Parties"
+        desc="Customers and suppliers with opening balances."
+        actions={
+          showAdd ? (
+            <Link href="/parties" className="btn-base btn-secondary">
+              Cancel
+            </Link>
+          ) : (
+            <Link href="/parties?add=1" className="btn-base btn-primary">
+              + Add party
+            </Link>
+          )
+        }
+      />
 
-      <section className="section">
-        <CardHead title="Add a party" />
-        <div className="mt-3">
+      {showAdd && (
+        <Card>
+          <CardHead
+            title="Add a party"
+            actions={<Link href="/parties" className="text-sm font-medium text-muted-foreground hover:text-foreground underline">Cancel</Link>}
+          />
           <PartyForm today={formatDateOnly(todayDateOnly())} />
-        </div>
-      </section>
+        </Card>
+      )}
 
       <section className="section">
         <CardHead title="All parties" desc={query ? `Showing results for "${query}"` : undefined} />

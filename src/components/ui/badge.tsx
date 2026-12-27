@@ -22,7 +22,7 @@ const variantStyles: Record<BadgeVariant, string> = {
 export function Badge({ variant = "outline", className = "", children, ...props }: BadgeProps) {
   return (
     <span
-      className={["inline-flex items-center gap-2 rounded-full border font-semibold text-[0.75rem] px-2.5 py-0.5 whitespace-nowrap", variantStyles[variant], className].filter(Boolean).join(" ").trim()}
+      className={["badge", variantStyles[variant], className].filter(Boolean).join(" ").trim()}
       {...props}
     >
       {children}

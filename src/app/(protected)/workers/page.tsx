@@ -25,12 +25,13 @@ function buildHref(query: string, status: string, page: number): string {
 export default async function WorkersPage({
   searchParams
 }: {
-  searchParams: Promise<{ q?: string; status?: string; page?: string }>;
+  searchParams: Promise<{ q?: string; status?: string; page?: string; add?: string }>;
 }) {
   await requireSession();
   const params = await searchParams;
   const query = typeof params.q === "string" ? params.q.trim() : "";
   const status = params.status === "archived" ? "archived" : "active";
+  const showAdd = params.add === "1";
   const requestedPage = Number.parseInt(typeof params.page === "string" ? params.page : "1", 10);
   const page = Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1;
 
@@ -52,16 +53,32 @@ export default async function WorkersPage({
 
   return (
     <main className="page">
-      <SectionHead title="Workers" desc="Manage your workforce and labour payments.">
-        <Link href="/workers/new" className="rounded-lg border border-primary bg-primary text-white px-4 py-2 text-sm font-medium">+ Add worker</Link>
-      </SectionHead>
+      <SectionHead
+        kicker="People"
+        title="Workers"
+        desc="Manage your workforce and labour payments."
+        actions={
+          showAdd ? (
+            <Link href="/workers" className="btn-base btn-secondary">
+              Cancel
+            </Link>
+          ) : (
+            <Link href="/workers?add=1" className="btn-base btn-primary">
+              + Add worker
+            </Link>
+          )
+        }
+      />
 
-      <section className="section">
-        <CardHead title="Add a worker" />
-        <div className="mt-3">
+      {showAdd && (
+        <Card>
+          <CardHead
+            title="Add a worker"
+            actions={<Link href="/workers" className="text-sm font-medium text-muted-foreground hover:text-foreground underline">Cancel</Link>}
+          />
           <WorkerForm />
-        </div>
-      </section>
+        </Card>
+      )}
 
       <section className="section">
         <CardHead title="All workers" desc={query ? `Showing results for "${query}"` : undefined} />

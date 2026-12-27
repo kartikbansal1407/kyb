@@ -211,18 +211,32 @@ export default async function DashboardPage() {
 
   return (
     <main className="page">
-      <SectionHead title="Overview" desc={`Key metrics for ${monthLabel}`}>
-        <Link href="/sales/new" className="rounded-lg border border-primary bg-primary text-white px-4 py-2 text-sm font-medium">+ New sale</Link>
-      </SectionHead>
+      <SectionHead
+        kicker="Overview"
+        title="Dashboard"
+        desc={`Key metrics for ${monthLabel}`}
+        actions={
+          <Link href="/sales/new" className="btn-base btn-primary">
+            + New sale
+          </Link>
+        }
+      />
 
-      <section className="grid gap-4 sm:grid-cols-4">
+      <section aria-label="Quick actions" className="flex flex-wrap items-center gap-2">
+        <Link href="/products?add=1" className="btn-base btn-secondary btn-sm">+ Add product</Link>
+        <Link href="/raw-materials?add=1" className="btn-base btn-secondary btn-sm">+ Add material</Link>
+        <Link href="/adjustments" className="btn-base btn-secondary btn-sm">Update stock</Link>
+        <Link href="/production/new" className="btn-base btn-secondary btn-sm">+ Log production</Link>
+        <Link href="/purchases/new" className="btn-base btn-secondary btn-sm">+ New purchase</Link>
+        <Link href="/payments/new" className="btn-base btn-secondary btn-sm">+ Record payment</Link>
+      </section>
+
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Sales this month" value={`₹${money(monthSales)}`}>
-          <>
-            <div className="flex justify-between text-[0.75rem] font-semibold">
-              <span className="text-success">GST ₹{money(monthSalesGstValue)}</span>
-              <span className="text-muted-foreground">Non-GST ₹{money(monthSalesNonGstValue)}</span>
-            </div>
-          </>
+          <div className="flex flex-wrap justify-between gap-2 text-xs font-semibold">
+            <span className="text-success">GST ₹{money(monthSalesGstValue)}</span>
+            <span className="text-muted-foreground">Non-GST ₹{money(monthSalesNonGstValue)}</span>
+          </div>
         </StatCard>
         <StatCard label="Customers owe you" value={`₹${money(customerTotal)}`}>
           <span className={`font-semibold ${dueColor(customerTotal)}`}>
@@ -235,15 +249,19 @@ export default async function DashboardPage() {
           </span>
         </StatCard>
         <StatCard label="Labour due now" value={`₹${money(labourDue)}`}>
-          <span className="text-[0.75rem] font-semibold text-muted-foreground">
+          <span className="text-xs font-semibold text-muted-foreground">
             {formatDateOnly(period.start)} to {formatDateOnly(period.end)}
           </span>
         </StatCard>
       </section>
 
       <section className="grid gap-4 lg:grid-cols-2">
-        <Card className="elevated">
-          <CardHead title="Products in stock" desc={productRows.length === 0 ? "No active products yet." : undefined} />
+        <Card elevated>
+          <CardHead
+            title="Products in stock"
+            desc={productRows.length === 0 ? "No active products yet." : undefined}
+            actions={<Link href="/products" className="text-xs font-semibold text-primary hover:underline">View all</Link>}
+          />
           <div className="table-wrap">
             <table className="data">
               <thead>

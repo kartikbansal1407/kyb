@@ -94,7 +94,11 @@ export default async function LabourPage({
 
   return (
     <main className="page">
-      <SectionHead title="Labour payments" desc="Track labour earned and paid per worker per period." />
+      <SectionHead
+        kicker="Operations"
+        title="Labour payments"
+        desc="Track labour earned and paid per worker per period."
+      />
 
       <section className="section">
         <CardHead title="Select worker and period" />

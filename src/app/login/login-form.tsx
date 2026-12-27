@@ -10,7 +10,7 @@ export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <form action={action} className="space-y-3">
+    <form action={action} className="space-y-4">
       <Input
         label="Password"
         error={state.error}
@@ -20,19 +20,20 @@ export function LoginForm() {
         autoComplete="current-password"
         required
         autoFocus
+        trailing={
+          <button
+            type="button"
+            onClick={() => setShowPassword((prev) => !prev)}
+            className="rounded px-1.5 py-0.5 text-xs font-semibold text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
+            aria-label={showPassword ? "Hide password" : "Show password"}
+          >
+            {showPassword ? "Hide" : "Show"}
+          </button>
+        }
       />
-      <div className="flex items-end justify-between gap-2">
-        <button
-          type="button"
-          onClick={() => setShowPassword(!showPassword)}
-          className="text-xs font-medium text-muted-foreground hover:text-primary underline underline-offset-4"
-        >
-          {showPassword ? "Hide" : "Show"}
-        </button>
-        <Button variant="primary" type="submit" disabled={pending} className="w-full">
-          {pending ? "Checking…" : "Log in"}
-        </Button>
-      </div>
+      <Button variant="primary" type="submit" loading={pending} className="w-full">
+        {pending ? "Checking…" : "Log in"}
+      </Button>
     </form>
   );
 }

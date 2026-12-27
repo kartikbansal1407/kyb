@@ -28,19 +28,28 @@ export default async function PaymentsPage({
 
   return (
     <main className="page">
-      <SectionHead title="Payments" desc={showDeleted ? "Deleted payments." : "All active payments."}>
-        <Link href="/payments/new" className="rounded-lg border border-primary bg-primary text-white px-4 py-2 text-sm font-medium">New payment</Link>
-      </SectionHead>
+      <SectionHead
+        kicker="Operations"
+        title="Payments"
+        desc={showDeleted ? "Deleted payments." : "All active customer and supplier payments."}
+        actions={
+          <Link href="/payments/new" className="btn-base btn-primary">
+            + New payment
+          </Link>
+        }
+      />
 
       <Card>
-        <CardHead title={showDeleted ? "Deleted payments" : "Recent payments"} />
-        <form method="get" action="/payments" className="flex items-end gap-2 mb-4">
-            <select name="status" defaultValue={showDeleted ? "deleted" : "active"} className="rounded-lg border border-input-border bg-surface text-sm px-2 py-2 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
-            <option value="active">Active</option>
-            <option value="deleted">Deleted</option>
-          </select>
-          <Button variant="secondary" type="submit" size="sm">Show</Button>
-        </form>
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <CardHead title={showDeleted ? "Deleted payments" : "Recent payments"} className="mb-0" />
+          <form method="get" action="/payments" className="flex items-center gap-2">
+            <select name="status" aria-label="Filter payments status" defaultValue={showDeleted ? "deleted" : "active"} className="rounded-lg border border-input-border bg-surface text-foreground text-sm px-3 py-1.5 min-h-[36px] focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+              <option value="active">Active</option>
+              <option value="deleted">Deleted</option>
+            </select>
+            <Button variant="secondary" type="submit" size="sm">Show</Button>
+          </form>
+        </div>
         <div className="table-wrap">
           <table className="data">
             <thead>

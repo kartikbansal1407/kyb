@@ -3,12 +3,6 @@ import { prisma } from "@/lib/db";
 import { getDataSafetyStatus } from "@/lib/backup-status";
 import { AppShell } from "@/components/layout/app-shell";
 
-const STATUS_LABELS: Record<string, string> = {
-  ok: "Data safe",
-  warn: "Backup warning",
-  error: "Data unsafe",
-};
-
 function safetyStatus(s: Awaited<ReturnType<typeof getDataSafetyStatus>>): "ok" | "warn" | "error" {
   if (!s.lastBackupAt || s.restoreCheckFailed || (!s.secondCopySucceeded && s.secondCopyMissing !== false)) {
     return "error";
@@ -16,6 +10,12 @@ function safetyStatus(s: Awaited<ReturnType<typeof getDataSafetyStatus>>): "ok" 
   if (s.backupStale || s.diskLow) return "warn";
   return "ok";
 }
+
+const STATUS_LABELS: Record<string, string> = {
+  ok: "Data safe",
+  warn: "Backup warning",
+  error: "Data unsafe",
+};
 
 export const dynamic = "force-dynamic";
 
@@ -31,11 +31,7 @@ export default async function ProtectedLayout({
   const status = safetyStatus(safety);
 
   return (
-    <AppShell
-      businessName={businessName}
-      status={status}
-      statusLabel={STATUS_LABELS[status]}
-    >
+    <AppShell businessName={businessName} status={status} statusLabel={STATUS_LABELS[status]}>
       {children}
     </AppShell>
   );

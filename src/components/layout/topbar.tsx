@@ -3,102 +3,108 @@
 import * as React from "react";
 import Link from "next/link";
 import { logoutAction } from "@/app/actions";
-import { Sidebar } from "@/components/layout/sidebar";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-
-const MAIN_MENU = [
-  { href: "/dashboard", label: "Dashboard" },
-  { href: "/products", label: "Products" },
-  { href: "/production", label: "Production" },
-  { href: "/purchases", label: "Purchases" },
-  { href: "/sales", label: "Sales" },
-  { href: "/payments", label: "Payments" },
-  { href: "/parties", label: "Parties" },
-  { href: "/labour", label: "Labour" },
-  { href: "/adjustments", label: "Stock adjustment" },
-  { href: "/reports", label: "Reports" },
-];
-
-const ACCOUNT_MENU = [
-  { href: "/costing", label: "Costing" },
-  { href: "/raw-materials", label: "Raw materials" },
-  { href: "/settings", label: "Settings" },
-];
+import { ThemeToggle } from "./theme-toggle";
 
 interface TopBarProps {
   businessName: string;
   status: "ok" | "warn" | "error";
   statusLabel: string;
   collapsed: boolean;
-  setCollapsed: React.Dispatch<React.SetStateAction<boolean>>;
+  onToggleCollapse: () => void;
   mobileOpen: boolean;
-  setMobileOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  onOpenMobile: () => void;
 }
 
-const STATUS_COLORS: Record<string, string> = {
+const STATUS_DOT: Record<"ok" | "warn" | "error", string> = {
   ok: "bg-success",
   warn: "bg-warning",
   error: "bg-danger",
 };
 
-export function TopBar({ businessName, status, statusLabel, collapsed, setCollapsed, mobileOpen, setMobileOpen }: TopBarProps) {
+const STATUS_BADGE: Record<"ok" | "warn" | "error", string> = {
+  ok: "border-border text-foreground hover:bg-secondary",
+  warn: "border-warning-border bg-warning-light text-warning hover:opacity-90",
+  error: "border-danger-border bg-danger-light text-danger hover:opacity-90",
+};
+
+export function TopBar({
+  businessName,
+  status,
+  statusLabel,
+  collapsed,
+  onToggleCollapse,
+  mobileOpen,
+  onOpenMobile,
+}: TopBarProps) {
   return (
-    <header className="print-hidden fixed top-0 left-0 right-0 z-40 border-b border-border bg-surface">
-      <div className="flex items-center justify-between h-14 px-3 sm:px-6">
-        <div className="flex items-center gap-3 shrink-0">
+    <header className="print-hidden sticky top-0 z-30 h-14 border-b border-border bg-surface/95 backdrop-blur-sm">
+      <div className="flex h-full items-center justify-between gap-3 px-3 sm:px-6">
+        <div className="flex min-w-0 items-center gap-2.5">
           <button
-            onClick={() => setCollapsed((c) => !c)}
-            className="rounded-lg p-1.5 text-muted-foreground hover:bg-secondary sm:hidden"
-            aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
+            type="button"
+            onClick={onOpenMobile}
+            aria-label="Open navigation menu"
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-sidebar"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-foreground hover:bg-secondary transition-colors lg:hidden"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-expanded={!collapsed}
+            className="hidden lg:inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
+          >
+            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               {collapsed ? (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 6h16M4 12h16M4 18h16" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M13 5l7 7-7 7M5 5l7 7-7 7" />
               ) : (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20 12H4" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
               )}
             </svg>
           </button>
-          <button onClick={() => setMobileOpen(true)} className="hidden sm:flex items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-sm font-medium hover:bg-secondary">
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 6h16M4 12h16M4 18h16" /></svg>
-            <span>Menu</span>
-          </button>
-          <Link className="hidden sm:flex items-center gap-2" href="/dashboard">
-            <span className="font-bold text-primary text-lg tracking-tight">KYB</span>
+
+          <Link href="/dashboard" className="flex min-w-0 items-center gap-2 lg:hidden">
+            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary text-xs font-bold text-primary-foreground">
+              K
+            </span>
+            <span className="truncate text-sm font-semibold text-foreground">{businessName}</span>
           </Link>
-          <span className="hidden sm:block text-sm font-medium text-foreground">{businessName}</span>
+
+          <span className="hidden lg:inline-block truncate text-sm font-semibold text-foreground">
+            {businessName}
+          </span>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <button className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium hover:bg-secondary" title={statusLabel} aria-label={statusLabel}>
-            <span className={`inline-block w-2.5 h-2.5 rounded-full ${STATUS_COLORS[status]}`} aria-hidden="true" />
-            <span>{statusLabel}</span>
-          </button>
-          <details className="relative shrink-0">
-            <summary className="inline-flex items-center gap-2 cursor-pointer list-none rounded border border-border px-3 py-1.5 text-sm font-medium hover:bg-secondary" role="button">
-              <span className="sr-only">Account menu</span>
-              <span className="hidden sm:inline">Account</span>
-              <svg className="w-4 h-4 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 9l-7 7-7-7" /></svg>
-            </summary>
-              <div className="absolute right-0 z-50 mt-2 grid w-48 gap-1 rounded border border-border bg-surface p-1 text-sm shadow-lg">
-              {ACCOUNT_MENU.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="rounded px-3 py-1.5 hover:bg-secondary block"
-                  onClick={() => (document.querySelector("details[open]") as HTMLDetailsElement | null)?.removeAttribute("open")}
-                >
-                  {item.label}
-                </Link>
-              ))}
-              <form action={logoutAction} className="border-t border-border pt-1 mt-1">
-                <button type="submit" className="w-full rounded px-3 py-1.5 text-left hover:bg-secondary text-sm font-medium">
-                  Logout
-                </button>
-              </form>
-            </div>
-          </details>
+        <div className="flex shrink-0 items-center gap-2">
+          <Link
+            href="/settings#backups"
+            title={`Backup status: ${statusLabel}. View details in Settings.`}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors ${STATUS_BADGE[status]}`}
+          >
+            <span className={`inline-block h-2 w-2 rounded-full ${STATUS_DOT[status]}`} aria-hidden="true" />
+            <span className="hidden sm:inline">{statusLabel}</span>
+            <span className="sm:hidden">{status === "ok" ? "Safe" : status === "warn" ? "Warning" : "Unsafe"}</span>
+          </Link>
+
+          <ThemeToggle />
+
+          <form action={logoutAction}>
+            <button
+              type="submit"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-xs font-semibold text-secondary-foreground hover:bg-secondary hover:text-foreground transition-colors"
+            >
+              <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+              <span className="hidden sm:inline">Log out</span>
+            </button>
+          </form>
         </div>
       </div>
     </header>

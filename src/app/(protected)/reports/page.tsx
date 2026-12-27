@@ -18,23 +18,22 @@ export default async function ReportsPage() {
 
   return (
     <main className="page">
-      <SectionHead title="Reports" desc="Each report has date filters, a table and a Download CSV button." />
+      <SectionHead kicker="Insights" title="Reports" desc="Each report has date filters, a table and a Download CSV button." />
 
-      <section className="section">
-        <CardHead title="All reports" />
-        <div className="mt-4 grid gap-4 sm:grid-cols-3 lg:grid-cols-5">
-          {REPORTS.map((report) => (
-            <Card key={report.href} className="elevated">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {REPORTS.map((report) => (
+          <Link key={report.href} href={report.href} className="group block">
+            <Card elevated className="h-full transition-colors group-hover:border-primary-border">
               <div className="flex flex-col gap-2">
-                <Link href={report.href} className="text-base font-semibold text-foreground hover:text-primary">
+                <span className="text-base font-semibold text-foreground group-hover:text-primary transition-colors">
                   {report.title}
-                </Link>
+                </span>
                 <p className="text-sm text-muted-foreground">{report.detail}</p>
               </div>
             </Card>
-          ))}
-        </div>
-      </section>
+          </Link>
+        ))}
+      </div>
     </main>
   );
 }
