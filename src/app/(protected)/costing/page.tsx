@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Decimal from "decimal.js";
 import { loadCostingOverview } from "@/lib/costing";
-import { CardHead } from "@/components/ui/card";
+import { Card, CardHead } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { SectionHead } from "@/components/ui/section";
 
@@ -16,9 +16,9 @@ export default async function CostingPage() {
 
   return (
     <main className="page">
-      <SectionHead title="Product cost" desc="Private costing area. Costs and margins stay here." />
+      <SectionHead kicker="Costing" title="Product cost" desc="Private costing area. Costs and margins stay here." />
 
-      <section className="section">
+      <Card>
         <CardHead title="Active products" desc={rows.length === 0 ? "No active products yet." : undefined} />
         <div className="table-wrap">
           <table className="data">
@@ -74,7 +74,7 @@ export default async function CostingPage() {
             </tbody>
           </table>
         </div>
-      </section>
+      </Card>
     </main>
   );
 }

@@ -60,16 +60,21 @@ export default async function RawMaterialsPage({
 
   return (
     <main className="page">
-      <SectionHead title="Raw materials" desc="Manage your raw material inventory.">
-        <Link href="/raw-materials/new" className="rounded-lg border border-primary bg-primary text-white px-4 py-2 text-sm font-medium">+ Add material</Link>
-      </SectionHead>
+      <SectionHead
+        kicker="Masters"
+        title="Raw materials"
+        desc="Manage your raw material inventory."
+        actions={
+          <Link href="/raw-materials/new" className="btn-base btn-primary">
+            + Add material
+          </Link>
+        }
+      />
 
-      <section className="section">
+      <Card>
         <CardHead title="Add a raw material" />
-        <div className="mt-3">
-          <MaterialForm />
-        </div>
-      </section>
+        <MaterialForm />
+      </Card>
 
       <section className="section">
         <CardHead title="All materials" desc={query ? `Showing results for "${query}"` : undefined} />

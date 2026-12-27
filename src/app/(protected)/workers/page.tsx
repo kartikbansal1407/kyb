@@ -52,16 +52,21 @@ export default async function WorkersPage({
 
   return (
     <main className="page">
-      <SectionHead title="Workers" desc="Manage your workforce and labour payments.">
-        <Link href="/workers/new" className="rounded-lg border border-primary bg-primary text-white px-4 py-2 text-sm font-medium">+ Add worker</Link>
-      </SectionHead>
+      <SectionHead
+        kicker="Masters"
+        title="Workers"
+        desc="Manage your workforce and labour payments."
+        actions={
+          <Link href="/workers/new" className="btn-base btn-primary">
+            + Add worker
+          </Link>
+        }
+      />
 
-      <section className="section">
+      <Card>
         <CardHead title="Add a worker" />
-        <div className="mt-3">
-          <WorkerForm />
-        </div>
-      </section>
+        <WorkerForm />
+      </Card>
 
       <section className="section">
         <CardHead title="All workers" desc={query ? `Showing results for "${query}"` : undefined} />

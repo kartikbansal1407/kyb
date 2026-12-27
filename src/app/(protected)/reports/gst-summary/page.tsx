@@ -62,19 +62,27 @@ export default async function GstSummaryPage({
 
   return (
     <main className="page">
-      <SectionHead title="GST summary" desc="Output and input tax by month and rate, with non-GST bills listed separately.">
-        <form method="get" action="/reports/gst-summary" className="ml-auto flex items-end gap-2">
-          <Input label="From" name="from" type="date" defaultValue={formatDateOnly(from)} />
-          <Input label="To" name="to" type="date" defaultValue={formatDateOnly(to)} />
-          <Button variant="primary" type="submit" size="sm">Show</Button>
+      <SectionHead
+        kicker="Reports"
+        title="GST summary"
+        desc="Output and input tax by month and rate, with non-GST bills listed separately."
+        actions={
           <Link
             href={`/api/reports/gst-summary?from=${formatDateOnly(from)}&to=${formatDateOnly(to)}`}
-            className="rounded-lg border border-border px-3 py-1.5 text-sm font-medium hover:bg-secondary"
+            className="btn-base btn-secondary"
           >
             Export CSV
           </Link>
+        }
+      />
+
+      <Card>
+        <form method="get" action="/reports/gst-summary" className="flex flex-wrap items-end gap-3">
+          <Input label="From" name="from" type="date" defaultValue={formatDateOnly(from)} />
+          <Input label="To" name="to" type="date" defaultValue={formatDateOnly(to)} />
+          <Button variant="primary" type="submit">Show</Button>
         </form>
-      </SectionHead>
+      </Card>
 
       <section className="grid gap-4 sm:grid-cols-3">
         <StatCard label="Output tax" value={summary.outputTotals.totalTax.toFixed(2)} />

@@ -75,30 +75,26 @@ export default async function SettingsPage() {
 
   return (
     <main className="page">
-      <SectionHead title="Settings" desc="Manage your business details, security, backups and data." />
+      <SectionHead kicker="System" title="Settings" desc="Manage your business details, security, backups and data." />
 
-      <section className="section">
+      <Card>
         <CardHead title="Business details" desc="Shown on printed GST invoices and bills." />
-        <div className="mt-3">
-          <BusinessForm initial={initial} />
-        </div>
-      </section>
+        <BusinessForm initial={initial} />
+      </Card>
 
-      <section className="section">
+      <Card>
         <CardHead title="Security" desc="Changing the password signs out every other browser session." />
-        <div className="mt-3">
-          <PasswordForm />
-        </div>
+        <PasswordForm />
         <div className="mt-6 border-t border-border pt-4">
           <form action={logoutAllAction}>
-            <Button variant="danger" type="submit" className="w-full">
+            <Button variant="danger" type="submit">
               Log out all devices
             </Button>
           </form>
         </div>
-      </section>
+      </Card>
 
-      <section className="section">
+      <section id="backups" className="card">
         <CardHead title="Backups" />
         <dl className="mt-3 grid gap-2 text-sm">
           <div className="flex justify-between border-b border-border pb-2">

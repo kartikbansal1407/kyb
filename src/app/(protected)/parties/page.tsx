@@ -64,16 +64,21 @@ export default async function PartiesPage({
 
   return (
     <main className="page">
-      <SectionHead title="Parties" desc="Customers and suppliers with opening balances.">
-        <Link href="/parties/new" className="rounded-lg border border-primary bg-primary text-white px-4 py-2 text-sm font-medium">+ Add party</Link>
-      </SectionHead>
+      <SectionHead
+        kicker="Masters"
+        title="Parties"
+        desc="Customers and suppliers with opening balances."
+        actions={
+          <Link href="/parties/new" className="btn-base btn-primary">
+            + Add party
+          </Link>
+        }
+      />
 
-      <section className="section">
+      <Card>
         <CardHead title="Add a party" />
-        <div className="mt-3">
-          <PartyForm today={formatDateOnly(todayDateOnly())} />
-        </div>
-      </section>
+        <PartyForm today={formatDateOnly(todayDateOnly())} />
+      </Card>
 
       <section className="section">
         <CardHead title="All parties" desc={query ? `Showing results for "${query}"` : undefined} />
