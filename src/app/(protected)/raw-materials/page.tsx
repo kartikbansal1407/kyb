@@ -27,12 +27,13 @@ function buildHref(query: string, status: string, page: number): string {
 export default async function RawMaterialsPage({
   searchParams
 }: {
-  searchParams: Promise<{ q?: string; status?: string; page?: string }>;
+  searchParams: Promise<{ q?: string; status?: string; page?: string; add?: string }>;
 }) {
   await requireSession();
   const params = await searchParams;
   const query = typeof params.q === "string" ? params.q.trim() : "";
   const status = params.status === "archived" ? "archived" : "active";
+  const showAdd = params.add === "1";
   const requestedPage = Number.parseInt(typeof params.page === "string" ? params.page : "1", 10);
   const page = Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1;
 
@@ -61,20 +62,31 @@ export default async function RawMaterialsPage({
   return (
     <main className="page">
       <SectionHead
-        kicker="Masters"
+        kicker="Catalogue"
         title="Raw materials"
         desc="Manage your raw material inventory."
         actions={
-          <Link href="/raw-materials/new" className="btn-base btn-primary">
-            + Add material
-          </Link>
+          showAdd ? (
+            <Link href="/raw-materials" className="btn-base btn-secondary">
+              Cancel
+            </Link>
+          ) : (
+            <Link href="/raw-materials?add=1" className="btn-base btn-primary">
+              + Add material
+            </Link>
+          )
         }
       />
 
-      <Card>
-        <CardHead title="Add a raw material" />
-        <MaterialForm />
-      </Card>
+      {showAdd && (
+        <Card>
+          <CardHead
+            title="Add a raw material"
+            actions={<Link href="/raw-materials" className="text-sm font-medium text-muted-foreground hover:text-foreground underline">Cancel</Link>}
+          />
+          <MaterialForm />
+        </Card>
+      )}
 
       <section className="section">
         <CardHead title="All materials" desc={query ? `Showing results for "${query}"` : undefined} />

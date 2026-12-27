@@ -40,29 +40,34 @@ export default async function AdjustmentsPage({
 
   return (
     <main className="page">
-      <SectionHead kicker="Operations" title="Stock adjustment" desc="Add or remove stock for a material or product with a reason and note." />
+      <SectionHead
+        kicker="Daily work"
+        title="Update stock"
+        desc="Add or remove stock for any raw material or product."
+      />
 
-      <Card>
-        <CardHead title="New adjustment" />
-        <AdjustmentForm
-          materials={materials}
-          products={products}
-          today={formatDateOnly(todayDateOnly())}
-        />
-      </Card>
+      <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
+        <Card className="lg:col-span-5">
+          <CardHead title="Update stock" desc="Positive adds stock; negative removes stock." />
+          <AdjustmentForm
+            materials={materials}
+            products={products}
+            today={formatDateOnly(todayDateOnly())}
+          />
+        </Card>
 
-      <Card>
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <CardHead title={showDeleted ? "Deleted adjustments" : "Adjustments"} className="mb-0" />
-          <form method="get" action="/adjustments" className="flex items-center gap-2">
-            <Select aria-label="Filter adjustments status" name="status" defaultValue={showDeleted ? "deleted" : "active"}>
-              <option value="active">Active</option>
-              <option value="deleted">Deleted</option>
-            </Select>
-            <Button variant="secondary" type="submit" size="sm">Show</Button>
-          </form>
-        </div>
-        <div className="table-wrap">
+        <Card className="lg:col-span-7">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <CardHead title={showDeleted ? "Deleted updates" : "Recent stock updates"} className="mb-0" />
+            <form method="get" action="/adjustments" className="flex items-center gap-2">
+              <Select aria-label="Filter adjustments status" name="status" defaultValue={showDeleted ? "deleted" : "active"}>
+                <option value="active">Active</option>
+                <option value="deleted">Deleted</option>
+              </Select>
+              <Button variant="secondary" type="submit" size="sm">Show</Button>
+            </form>
+          </div>
+          <div className="table-wrap">
           <table className="data">
             <thead>
               <tr>
@@ -98,6 +103,7 @@ export default async function AdjustmentsPage({
           </table>
         </div>
       </Card>
+      </div>
     </main>
   );
 }

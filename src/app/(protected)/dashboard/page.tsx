@@ -222,6 +222,15 @@ export default async function DashboardPage() {
         }
       />
 
+      <section aria-label="Quick actions" className="flex flex-wrap items-center gap-2">
+        <Link href="/products?add=1" className="btn-base btn-secondary btn-sm">+ Add product</Link>
+        <Link href="/raw-materials?add=1" className="btn-base btn-secondary btn-sm">+ Add material</Link>
+        <Link href="/adjustments" className="btn-base btn-secondary btn-sm">Update stock</Link>
+        <Link href="/production/new" className="btn-base btn-secondary btn-sm">+ Log production</Link>
+        <Link href="/purchases/new" className="btn-base btn-secondary btn-sm">+ New purchase</Link>
+        <Link href="/payments/new" className="btn-base btn-secondary btn-sm">+ Record payment</Link>
+      </section>
+
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Sales this month" value={`₹${money(monthSales)}`}>
           <div className="flex flex-wrap justify-between gap-2 text-xs font-semibold">

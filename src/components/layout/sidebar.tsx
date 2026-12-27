@@ -16,22 +16,19 @@ export interface NavGroup {
 
 export const NAV_GROUPS: NavGroup[] = [
   {
-    label: "Overview",
-    items: [{ href: "/dashboard", label: "Dashboard" }],
-  },
-  {
-    label: "Operations",
+    label: "Daily work",
     items: [
+      { href: "/dashboard", label: "Dashboard" },
       { href: "/sales", label: "Sales" },
       { href: "/purchases", label: "Purchases" },
       { href: "/production", label: "Production" },
+      { href: "/adjustments", label: "Update stock" },
       { href: "/payments", label: "Payments" },
       { href: "/labour", label: "Labour" },
-      { href: "/adjustments", label: "Stock adjustment" },
     ],
   },
   {
-    label: "Masters",
+    label: "Catalogue & People",
     items: [
       { href: "/products", label: "Products" },
       { href: "/raw-materials", label: "Raw materials" },
@@ -40,11 +37,11 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: "Insights & System",
+    label: "Reports & Setup",
     items: [
       { href: "/costing", label: "Costing" },
-      { href: "/stock-ledger", label: "Stock ledger" },
       { href: "/reports", label: "Reports" },
+      { href: "/stock-ledger", label: "Stock ledger" },
       { href: "/settings", label: "Settings" },
     ],
   },
