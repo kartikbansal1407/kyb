@@ -139,10 +139,10 @@ export function Select({ label, error, className = "", id, children, ...props }:
           aria-invalid={error ? true : undefined}
           aria-describedby={errorId}
           className={[
-            "select-clean appearance-none w-full rounded-lg border border-input-border bg-surface text-foreground text-sm",
+            "w-full rounded-lg border border-input-border bg-surface text-foreground text-sm",
             "transition-colors focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20",
             "disabled:bg-secondary disabled:opacity-70 disabled:cursor-not-allowed",
-            "pl-3 pr-9 py-2 min-h-[40px]",
+            "px-3 py-2 min-h-[40px]",
             error ? "border-danger focus:border-danger focus:ring-danger/20" : "",
             className,
           ]
@@ -153,15 +153,6 @@ export function Select({ label, error, className = "", id, children, ...props }:
         >
           {children}
         </select>
-        <svg
-          className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M19 9l-7 7-7-7" />
-        </svg>
       </div>
       {error && (
         <span id={errorId} role="alert" className="field-error">
