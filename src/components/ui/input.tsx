@@ -139,7 +139,7 @@ export function Select({ label, error, className = "", id, children, ...props }:
           aria-invalid={error ? true : undefined}
           aria-describedby={errorId}
           className={[
-            "appearance-none w-full rounded-lg border border-input-border bg-surface text-foreground text-sm",
+            "select-clean appearance-none w-full rounded-lg border border-input-border bg-surface text-foreground text-sm",
             "transition-colors focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20",
             "disabled:bg-secondary disabled:opacity-70 disabled:cursor-not-allowed",
             "pl-3 pr-9 py-2 min-h-[40px]",

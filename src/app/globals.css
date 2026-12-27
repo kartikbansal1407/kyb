@@ -237,6 +237,12 @@ h3 { font-size: var(--text-lg); font-weight: 600; line-height: 1.35; margin: 0; 
   font-size: var(--text-xs);
 }
 
+select.select-clean {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+
 /* Badge */
 .badge {
   display: inline-flex;

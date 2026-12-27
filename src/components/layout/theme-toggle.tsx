@@ -42,7 +42,10 @@ export function ThemeToggle() {
 
   React.useEffect(() => {
     setMounted(true);
-    setChoice(readStoredTheme());
+    const stored = readStoredTheme();
+    setChoice(stored);
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) meta.setAttribute("content", stored === "system" ? "light dark" : stored);
     const onStorage = (e: StorageEvent) => {
       if (e.key === "color-scheme") {
         const next = e.newValue === "light" || e.newValue === "dark" ? e.newValue : "system";
